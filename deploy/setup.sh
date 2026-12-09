@@ -35,10 +35,9 @@ sudo cp "$APP_DIR/deploy/di-api.service" /etc/systemd/system/di-api.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now di-api
 
-echo "==> 配置 nginx"
+echo "==> 配置 nginx（8090 端口，不影响现有站点）"
 sudo cp "$APP_DIR/deploy/nginx.conf" /etc/nginx/sites-available/di
 sudo ln -sf /etc/nginx/sites-available/di /etc/nginx/sites-enabled/di
-sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
 
@@ -47,4 +46,4 @@ sleep 2
 curl -s http://127.0.0.1:8000/api/health || true
 echo
 IP=$(curl -s --max-time 3 ifconfig.me || echo "<server-ip>")
-echo "部署完成：http://$IP/"
+echo "部署完成：http://$IP:8090/"
