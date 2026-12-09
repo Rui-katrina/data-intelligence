@@ -3,6 +3,8 @@
 **FROM DATA TO INTELLIGENCE.**  
 一个 Swiss Editorial 风格的智能数据分析平台前端原型：数据导入 → 清洗 → 六项分析 → 可视化结果 → AI 解读 → 报告导出。
 
+**Live Demo:** https://rui-katrina.github.io/data-intelligence/
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-3547B8.svg)](LICENSE)
 
 > 当前为**纯前端演示版本**。所有模型相关数值均标记为 `DEMO`，不代表真实统计计算结果；描述性统计（行数、缺失、字段类型、完整度）由浏览器对当前数据实时计算。
@@ -30,11 +32,11 @@ http://127.0.0.1:5173/index.html
 
 ### 在线预览
 
-仓库推送到 GitHub 后，在 **Settings → Pages → Source** 选择 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`。稍等片刻即可访问：
+已通过 GitHub Pages 发布：
 
-```
-https://rui-katrina.github.io/data-intelligence/
-```
+**https://rui-katrina.github.io/data-intelligence/**
+
+推送到 `main` 分支后会自动重新构建。
 
 ---
 
