@@ -27,6 +27,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
+from analysis import run_analysis
+from cleaning import run_cleaning
+
 load_dotenv(Path(__file__).with_name(".env"))
 
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
@@ -44,10 +47,11 @@ _ORIGINS = os.getenv(
 )
 ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in _ORIGINS.split(",") if o.strip()]
 
-app = FastAPI(title="DATA / INTELLIGENCE AI Proxy", version="1.0.0")
+app = FastAPI(title="DATA / INTELLIGENCE API", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
@@ -307,3 +311,33 @@ async def ai_chat(req: ChatRequest, request: Request):
     raw = await call_llm(messages)
     answer = normalize_answer(raw, "mock" if LLM_MOCK else "ai")
     return {"success": True, "message": "分析完成", "data": answer}
+
+
+# ---------------------------------------------------------------- 统计分析
+# 前端在 live 模式下把当前数据版本（列定义 + 行）随请求发送，
+# 后端不持久化数据，只做真实统计计算并返回与结果面板同构的 JSON。
+
+class ColumnSpec(BaseModel):
+    name: str
+    type: str = "text"
+
+
+class AnalysisRequest(BaseModel):
+    datasetId: Optional[str] = None
+    datasetName: str = "dataset"
+    variables: str = ""
+    columns: List[ColumnSpec] = Field(default_factory=list)
+    rows: List[Dict[str, Any]] = Field(default_factory=list)
+    params: Dict[str, Any] = Field(default_factory=dict)
+
+
+@app.post("/api/analysis/{kind}")
+def analysis(kind: str, req: AnalysisRequest):
+    result = run_analysis(kind, req.model_dump())
+    return {"success": True, "message": "分析完成", "data": result}
+
+
+@app.post("/api/cleaning/{action}")
+def cleaning(action: str, req: Dict[str, Any]):
+    result = run_cleaning(action, req)
+    return {"success": True, "message": "清洗完成", "data": result}
