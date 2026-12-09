@@ -36,7 +36,7 @@
         <div class="shell topbar-inner">
           <span>DATA / INTELLIGENCE — ANALYTICS SYSTEM</span>
           <span class="topbar-right">
-            <span><span class="live-dot"></span>PROTOTYPE · DEMO DATA</span>
+            <span><span class="live-dot"></span>${DI.api && DI.api.config.mode === "live" ? "LIVE · FASTAPI CONNECTED" : "PROTOTYPE · DEMO DATA"}</span>
             <span id="sys-clock">--:--:-- CST</span>
           </span>
         </div>

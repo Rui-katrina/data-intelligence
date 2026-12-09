@@ -119,20 +119,28 @@
 
   /* ---------------- 数据清洗（前端原型由本地引擎执行） ---------------- */
 
+  function cleaningCall(path, payload) {
+    return request(path, { method: "POST", body: JSON.stringify(payload) });
+  }
+
   const cleaning = {
     async missing(payload) {
+      if (API_CONFIG.mode === "live") return cleaningCall(ENDPOINTS.cleaningMissing, payload);
       await delay(320);
       return ok(payload, "缺失值处理完成");
     },
     async duplicates(payload) {
+      if (API_CONFIG.mode === "live") return cleaningCall(ENDPOINTS.cleaningDuplicates, payload);
       await delay(320);
       return ok(payload, "重复值处理完成");
     },
     async outliers(payload) {
+      if (API_CONFIG.mode === "live") return cleaningCall(ENDPOINTS.cleaningOutliers, payload);
       await delay(320);
       return ok(payload, "异常值处理完成");
     },
     async columns(payload) {
+      if (API_CONFIG.mode === "live") return cleaningCall(ENDPOINTS.cleaningColumns, payload);
       await delay(320);
       return ok(payload, "字段处理完成");
     }
@@ -153,7 +161,17 @@
     const path = analysisPath[type];
     if (!path) throw new Error("未知的分析类型：" + type);
     if (API_CONFIG.mode === "live") {
-      return request(path, { method: "POST", body: JSON.stringify(params) });
+      const dataset = params && params.datasetId ? DI.data.Store.get(params.datasetId) : null;
+      if (!dataset) throw new Error("数据集不存在，请先上传或重新选择数据集。");
+      const payload = {
+        datasetId: dataset.id,
+        datasetName: dataset.name,
+        variables: params.variables || "",
+        columns: dataset.columns,
+        rows: dataset.rows.slice(0, 5000),
+        params: params.params || {}
+      };
+      return request(path, { method: "POST", body: JSON.stringify(payload) });
     }
     await delay(900);
     const result = clone(DI.mockResults.get(type));

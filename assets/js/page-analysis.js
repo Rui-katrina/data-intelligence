@@ -531,14 +531,14 @@
         if (!state.ttest.group) return { error: "请选择分组变量。" };
         variables = `${state.ttest.target} ~ ${state.ttest.group}`;
       }
-      detail = { test_type: state.ttest.type, alpha: Number(state.ttest.alpha), target: state.ttest.target, group: state.ttest.group };
+      detail = { test_type: state.ttest.type, alpha: Number(state.ttest.alpha), target: state.ttest.target, group: state.ttest.group, pair: state.ttest.pair, mu: Number(state.ttest.mu) || 0 };
     }
 
     if (state.method === "chi") {
       if (!state.chi.var1) return { error: "请选择第一个分类变量。" };
       if (state.chi.type === "independence" && !state.chi.var2) return { error: "请选择第二个分类变量。" };
       variables = state.chi.type === "independence" ? `${state.chi.var1} × ${state.chi.var2}` : state.chi.var1;
-      detail = { test_type: state.chi.type, alpha: Number(state.chi.alpha), var1: state.chi.var1, var2: state.chi.var2 };
+      detail = { test_type: state.chi.type, alpha: Number(state.chi.alpha), var1: state.chi.var1, var2: state.chi.var2, ratio: state.chi.ratio || "" };
     }
 
     if (state.method === "explanatory") {
@@ -639,14 +639,15 @@
   }
 
   function showResult(result, payload) {
+    const live = DI.api.config.mode === "live";
     el.progress.classList.remove("active");
     el.placeholder.classList.add("hidden");
     el.result.classList.add("active");
-    el.wbStatus.textContent = "COMPLETED · DEMO";
+    el.wbStatus.textContent = live ? "COMPLETED · LIVE" : "COMPLETED · DEMO";
     el.wbStatus.className = "tag tag--blue";
 
     el.resultTitle.textContent = result.title;
-    el.resultTask.textContent = result.taskId + " · DEMO";
+    el.resultTask.textContent = result.taskId + (live ? " · LIVE" : " · DEMO");
     el.resultMetrics.innerHTML = result.metrics.map(function (metric) {
       const tone = metric.tone === "blue" ? "is-blue" : metric.tone === "red" ? "is-red" : "";
       return `
@@ -658,7 +659,7 @@
     }).join("");
     el.resultSummary.textContent = result.interpretation.summary;
     el.resultChartTitle.textContent = result.charts[0] ? result.charts[0].title : "RESULT FIGURE";
-    el.openResult.href = "results.html?task=" + encodeURIComponent(state.method);
+    el.openResult.href = "results.html?task=" + encodeURIComponent(result.taskId);
     el.result.scrollIntoView({ behavior: "smooth", block: "start" });
 
     U.whenCharts(function () {
@@ -666,6 +667,8 @@
         window.DI.charts.render(el.resultChart, result.charts[0].kind, result);
       }
     });
+
+    if (live) Store.saveResult(result);
 
     Store.addTask({
       id: result.taskId,
@@ -678,7 +681,7 @@
       createdAt: D.nowLocal()
     });
 
-    U.toast("分析完成（演示输出），已写入任务记录。", "success");
+    U.toast(live ? "分析完成，结果来自后端真实计算。" : "分析完成（演示输出），已写入任务记录。", "success");
   }
 
   /* ---------------- 方法切换 / 事件 ---------------- */
@@ -706,6 +709,31 @@
   el.rerun.addEventListener("click", run);
 
   /* ---------------- 初始化 ---------------- */
+
+  (function applyModeLabels() {
+    const liveMode = DI.api.config.mode === "live";
+    const apiLabel = document.getElementById("api-mode-label");
+    const hint = document.getElementById("mode-hint");
+    const progressNote = document.getElementById("progress-note");
+    const banner = document.getElementById("result-banner");
+    const chartLabel = document.getElementById("chart-output-label");
+    if (apiLabel) apiLabel.textContent = liveMode ? "LIVE / FASTAPI" : "MOCK / DEMO OUTPUT";
+    if (hint) {
+      hint.innerHTML = liveMode
+        ? '<span class="status-dot status-dot--green"></span>LIVE MODE — 结果由 FastAPI 实时计算'
+        : '<span class="status-dot status-dot--red"></span>DEMO MODE — 结果用于界面演示，非真实计算';
+    }
+    if (progressNote) {
+      progressNote.textContent = liveMode
+        ? "实时模式：步骤动画仅用于展示工作流，结果由后端计算返回。"
+        : "演示模式：步骤动画用于展示工作流，结果由前端示例数据提供。";
+    }
+    if (banner && liveMode) {
+      banner.classList.add("demo-banner--live");
+      banner.innerHTML = '<strong>LIVE</strong><span>以下指标由 FastAPI 后端基于当前数据集实时计算（scipy / statsmodels / scikit-learn）。</span>';
+    }
+    if (chartLabel) chartLabel.textContent = liveMode ? "LIVE OUTPUT" : "DEMO OUTPUT";
+  })();
 
   el.metaDatasets.textContent = String(Store.list().length).padStart(2, "0");
   const initial = getDataset();
