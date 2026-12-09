@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="结果中心 — 以专业分析报告的形式查看统计指标、回归系数、混淆矩阵、聚类结果与 AI 解读。">
+  <title>Results / 结果中心 — DATA / INTELLIGENCE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="results">
+  <div id="app-header"></div>
+
+  <main class="page">
+    <section class="page-intro">
+      <div class="shell">
+        <div class="page-intro-top">
+          <span class="breadcrumb"><a href="index.html">DATA / INTELLIGENCE</a><span class="sep">/</span>RESULTS</span>
+          <span class="eyebrow">REPORT VIEW · DEMO DATA LABELED</span>
+        </div>
+        <div class="page-intro-grid">
+          <div class="page-no">06</div>
+          <div>
+            <p class="eyebrow">RESULTS CENTER / 结果中心</p>
+            <h1>RESULTS<span class="cn-title">结果中心</span></h1>
+            <p class="lede">
+              查看指标、统计表、图表与 AI 解读，并导出报告。
+            </p>
+          </div>
+          <div class="page-meta">
+            <div class="page-meta-row"><span>TASKS</span><b id="meta-tasks">08</b></div>
+            <div class="page-meta-row"><span>VIEW</span><b>REPORT / 报告式</b></div>
+            <div class="page-meta-row"><span>EXPORT</span><b>JSON · CSV · MD · PRINT</b></div>
+            <div class="page-meta-row"><span>API</span><b>/api/results/{id}</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="shell">
+        <div class="report" id="report">
+          <div class="report-toolbar no-print">
+            <div class="report-toolbar-left">
+              <label for="result-select">SELECT TASK</label>
+              <select class="select" id="result-select"></select>
+              <span class="tag tag--red" id="demo-tag">DEMO OUTPUT</span>
+            </div>
+            <div class="export-menu">
+              <button class="btn btn-sm" type="button" id="export-toggle">EXPORT <span class="arw">↓</span></button>
+              <div class="export-dropdown" id="export-menu">
+                <button type="button" data-export="json">JSON · 完整结果</button>
+                <button type="button" data-export="metrics">CSV · 指标表</button>
+                <button type="button" data-export="markdown">MARKDOWN · 报告</button>
+                <button type="button" data-export="print">PRINT / PDF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-banner" id="demo-banner">
+            <strong>DEMO</strong>
+            <span>本页内容为前端演示数据，用于展示报告结构与可视化方式，不代表真实统计计算。接入 FastAPI 后由 /api/results/{id} 返回真实结果。</span>
+          </div>
+
+          <div class="report-head">
+            <div>
+              <p class="eyebrow" id="report-kicker">ANALYSIS REPORT / 分析报告</p>
+              <h1 id="report-title">—</h1>
+              <p class="rh-sub" id="report-sub">—</p>
+            </div>
+            <div class="report-meta" id="report-meta"></div>
+          </div>
+
+          <div class="metric-band" id="metric-band"></div>
+
+          <section class="report-section">
+            <div class="report-section-head">
+              <div class="rs-title"><span class="rs-no">01</span><h2>结果图表 / FIGURES</h2></div>
+              <span class="rs-note" id="figure-note">DEMO OUTPUT · ECHARTS</span>
+            </div>
+            <div class="chart-grid" id="chart-grid"></div>
+          </section>
+
+          <section class="report-section">
+            <div class="report-section-head">
+              <div class="rs-title"><span class="rs-no">02</span><h2>统计表 / TABLES</h2></div>
+              <span class="rs-note">NUMERIC VALUES ARE DEMO</span>
+            </div>
+            <div id="table-stack"></div>
+          </section>
+
+          <section class="report-section">
+            <div class="report-section-head">
+              <div class="rs-title"><span class="rs-no">03</span><h2>AI 解读 / INTERPRETATION</h2></div>
+              <span class="rs-note">EXPLAINS COMPUTED OUTPUT · DOES NOT INVENT</span>
+            </div>
+            <div class="ai-readout" id="ai-readout"></div>
+          </section>
+
+          <section class="report-section">
+            <div class="report-section-head">
+              <div class="rs-title"><span class="rs-no">04</span><h2>方法与复现 / METHOD</h2></div>
+              <span class="rs-note">FASTAPI READY</span>
+            </div>
+            <div class="report-two-col">
+              <div class="report-meta report-meta--method" id="method-rows"></div>
+              <div class="method-note" id="method-note"></div>
+            </div>
+          </section>
+
+          <div class="report-foot-note">
+            <strong>NOTE</strong>
+            <span>
+              演示结果用于验证界面、交互与报告结构。真实计算将使用 SciPy / statsmodels / scikit-learn，
+              并返回相同结构的 JSON。相关性不等于因果性；模型指标依赖样本与参数，需进行样本外验证。
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/vendor/echarts.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mock-results.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/page-results.js" defer></script>
+</body>
+</html>

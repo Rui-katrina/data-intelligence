@@ -1,0 +1,186 @@
+# DATA / INTELLIGENCE
+
+**FROM DATA TO INTELLIGENCE.**  
+一个 Swiss Editorial 风格的智能数据分析平台前端原型：数据导入 → 清洗 → 六项分析 → 可视化结果 → AI 解读 → 报告导出。
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-3547B8.svg)](LICENSE)
+
+> 当前为**纯前端演示版本**。所有模型相关数值均标记为 `DEMO`，不代表真实统计计算结果；描述性统计（行数、缺失、字段类型、完整度）由浏览器对当前数据实时计算。
+
+---
+
+## 1. 启动
+
+无需构建，直接使用任意静态服务器：
+
+```bash
+# 在项目根目录
+python -m http.server 5173
+```
+
+打开：
+
+```
+http://127.0.0.1:5173/index.html
+```
+
+也可以使用 `npx serve .` 或 VS Code Live Server。建议使用 Chrome / Edge 现代版本。
+
+> 不要直接双击 `file://` 打开：字体、CSV 解析与本地存储建议在 http 环境下运行。
+
+### 在线预览
+
+仓库推送到 GitHub 后，在 **Settings → Pages → Source** 选择 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`。稍等片刻即可访问：
+
+```
+https://rui-katrina.github.io/data-intelligence/
+```
+
+---
+
+## 2. 页面
+
+| 页面 | 文件 | 说明 |
+| --- | --- | --- |
+| Dashboard | `index.html` | 品牌主视觉、数据概览、最近数据集与任务、六个方法入口 |
+| Data Center | `data-center.html` | 拖拽上传、CSV/XLSX 解析、字段识别、预览、质量画像 |
+| Cleaning | `cleaning.html` | 缺失 / 重复 / 异常 / 字段处理，版本与清洗日志 |
+| Analysis Studio | `analysis.html` | 六项分析的变量选择、参数配置、执行进度与结果预览 |
+| AI Intelligence | `ai.html` | 自然语言提问、数据集上下文、报告式回答、报告导出 |
+| Results | `results.html` | 指标、图表、系数表、混淆矩阵、聚类结果、AI 解读与导出 |
+
+六项分析通过 `analysis.html?type=` 与 `results.html?task=` 深链：
+
+`ttest` · `chi` · `explanatory` · `predictive` · `classification` · `clustering`
+
+---
+
+## 3. 目录
+
+```
+.
+├── index.html
+├── data-center.html
+├── cleaning.html
+├── analysis.html
+├── ai.html
+├── results.html
+├── reset.html             # 本地数据重置工具（?reset=1 同样可用）
+├── PRD.md                 # 产品需求文档
+├── LICENSE
+└── assets/
+    ├── css/
+    │   ├── fonts.css      # 内嵌 Base64 字体，无需外部字体文件
+    │   ├── base.css       # 设计系统：色彩、字体、布局、组件
+    │   └── pages.css      # 各页面与模块样式
+    ├── vendor/
+    │   └── echarts.min.js # 本地 ECharts 5.5.1
+    ├── favicon.svg
+    └── js/
+        ├── data.js        # 演示数据生成、CSV 解析、Store、清洗引擎、画像
+        ├── mock-results.js# 六项分析的演示结果结构
+        ├── api.js         # API 接入层（mock / live）
+        ├── charts.js      # ECharts 主题与图表工厂
+        ├── app.js         # 导航、页脚、设置、Toast、动效
+        └── page-*.js      # 各页面逻辑
+```
+
+---
+
+## 4. 演示数据与真实计算边界
+
+- 内置 4 个确定性生成的演示数据集：零售销售、客户流失、A/B 实验、员工流失。
+- 上传的 CSV 通过浏览器真实解析；XLSX / XLS 依赖 CDN 动态加载 SheetJS（无网络时请改用 CSV）。
+- 数据清洗是**真实的前端操作**：缺失填充/删除、重复删除、IQR/Z-Score 异常检测、字段重命名/删除/类型转换，结果写入 `sessionStorage`。
+- 分析结果与 AI 中涉及统计量、模型指标的内容均为 `mock-results.js` 中的演示数据，并在界面中以 `DEMO` 标签明确标识。
+- AI 回答中的字段结构、行数、缺失率等描述性信息由 `data.js` 实时计算。
+
+---
+
+## 5. FastAPI 接口预留
+
+切换位置：`assets/js/api.js`
+
+```js
+const API_CONFIG = {
+  mode: "mock",                          // 改为 "live"
+  baseUrl: "http://127.0.0.1:8000/api",
+  timeout: 30000
+};
+```
+
+已预留的端点：
+
+| 方法 | 端点 | 用途 |
+| --- | --- | --- |
+| GET | `/api/datasets` | 数据集列表 |
+| POST | `/api/datasets/upload` | 上传与解析文件 |
+| GET | `/api/datasets/{id}/preview` | 分页预览 |
+| POST | `/api/cleaning/*` | 缺失 / 重复 / 异常 / 字段处理 |
+| POST | `/api/analysis/ttest` | T 检验 |
+| POST | `/api/analysis/chi-square` | 卡方检验 |
+| POST | `/api/analysis/explanatory-regression` | 解释性回归 |
+| POST | `/api/analysis/predictive-regression` | 预测性回归 |
+| POST | `/api/analysis/classification` | 分类模型 |
+| POST | `/api/analysis/clustering` | 聚类分析 |
+| POST | `/api/ai/chat` | 自然语言分析 |
+| POST | `/api/ai/interpret` | 结果解读 |
+| POST | `/api/ai/report` | 报告生成 |
+| GET | `/api/tasks` | 任务列表 |
+| GET | `/api/results/{id}` | 结果详情 |
+
+统一响应格式：
+
+```json
+{
+  "success": true,
+  "message": "分析完成",
+  "data": {}
+}
+```
+
+分析结果建议保持前端当前结构：
+
+```json
+{
+  "type": "ttest",
+  "title": "渠道 × 客单价差异检验",
+  "method": "Welch 独立样本 t 检验",
+  "variables": "revenue ~ channel",
+  "metrics": [{ "label": "t 统计量", "value": "4.82", "note": "", "tone": "blue" }],
+  "tables": [{ "title": "描述统计", "columns": [], "rows": [], "numeric": [1, 2] }],
+  "charts": [{ "id": "ttest-box", "kind": "boxplot", "title": "", "caption": "", "height": "lg" }],
+  "interpretation": {
+    "summary": "",
+    "sections": [{ "h": "", "p": "" }],
+    "caveat": "",
+    "followups": []
+  }
+}
+```
+
+前端图表类型见 `assets/js/charts.js` 的 `kinds`：`boxplot`、`chiHeatmap`、`residual`、`residualHist`、`actualPredicted`、`importance`、`confusion`、`roc`、`cluster`、`clusterSize`、`histogram`。
+
+---
+
+## 6. 设计规范
+
+- 背景 `#F4F1E9` · 主文字 `#171717` · 次级文字 `#77736C`
+- 主强调 `#3547B8` · 辅助强调 `#E94B35` · 边框 `#D8D4CA` · 内容面 `#FAF9F5`
+- 字体以 Base64 内嵌于 `fonts.css`，ECharts 本地托管，不依赖运行时 CDN。
+- 响应式断点：1180 / 1100 / 1020 / 900 / 720 / 640 px；支持桌面、平板与手机。
+
+---
+
+## 7. 技术栈
+
+- HTML5 / CSS3 / 原生 JavaScript（ES2017+）
+- ECharts 5.5.1（本地）
+- SheetJS（仅 XLSX/XLS 解析时按需从 CDN 加载）
+- 无构建步骤，可直接部署到 GitHub Pages、Netlify 或任意静态服务器
+
+---
+
+## 8. 许可证
+
+[MIT](LICENSE) © 2026 Rui-katrina

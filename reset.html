@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Local Data — DATA / INTELLIGENCE</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #F4F1E9; color: #171717; font-family: "Inter Tight", "Microsoft YaHei", sans-serif; }
+    .box { border: 1px solid #171717; padding: 28px 34px; max-width: 460px; }
+    p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: #77736C; }
+    strong { display: block; font-family: monospace; font-size: 11px; letter-spacing: .12em; margin-bottom: 12px; }
+    a { color: #3547B8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <strong>DATA / INTELLIGENCE — RESET</strong>
+    <p id="msg">正在清除本地测试数据…</p>
+    <a href="index.html">返回首页</a>
+  </div>
+  <script>
+    (function () {
+      var removed = 0;
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i -= 1) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("di.") === 0) { localStorage.removeItem(k); removed += 1; }
+        }
+      } catch (e) { /* ignore */ }
+      try {
+        for (var j = sessionStorage.length - 1; j >= 0; j -= 1) {
+          var s = sessionStorage.key(j);
+          if (s && s.indexOf("di.") === 0) { sessionStorage.removeItem(s); removed += 1; }
+        }
+      } catch (e) { /* ignore */ }
+      document.getElementById("msg").textContent = "已清除 " + removed + " 项本地测试数据，正在返回首页…";
+      setTimeout(function () { location.replace("index.html"); }, 700);
+    })();
+  </script>
+</body>
+</html>

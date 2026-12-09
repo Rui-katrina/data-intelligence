@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="数据清洗 — 缺失值、重复值、异常值与字段处理，保留可追溯的清洗记录与数据版本。">
+  <title>Cleaning / 数据清洗 — DATA / INTELLIGENCE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="cleaning">
+  <div id="app-header"></div>
+
+  <main class="page">
+    <section class="page-intro">
+      <div class="shell">
+        <div class="page-intro-top">
+          <span class="breadcrumb"><a href="index.html">DATA / INTELLIGENCE</a><span class="sep">/</span>CLEANING</span>
+          <span class="eyebrow">VERSIONED PIPELINE · v1.0</span>
+        </div>
+        <div class="page-intro-grid">
+          <div class="page-no">03</div>
+          <div>
+            <p class="eyebrow">DATA CLEANING / 数据清洗</p>
+            <h1>CLEANING<span class="cn-title">数据清洗</span></h1>
+            <p class="lede">
+              处理缺失、重复、异常值与字段结构，保留可回溯的数据版本。
+            </p>
+          </div>
+          <div class="page-meta">
+            <div class="page-meta-row"><span>DATASET</span><b id="meta-dataset">—</b></div>
+            <div class="page-meta-row"><span>VERSION</span><b id="meta-version">v1 / WORKING</b></div>
+            <div class="page-meta-row"><span>ORIGINAL</span><b>LOCKED / 只读</b></div>
+            <div class="page-meta-row"><span>OPERATIONS</span><b id="meta-ops">0</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="shell">
+        <!-- 数据集切换 -->
+        <div class="between mb-16" style="flex-wrap:wrap;gap:12px;">
+          <div class="row gap-12" style="flex-wrap:wrap;">
+            <span class="eyebrow eyebrow--ink">WORKING DATASET / 当前数据集</span>
+            <select class="select" id="clean-dataset" style="width:auto;min-width:280px;height:36px;padding:6px 34px 6px 10px;font-size:11px;"></select>
+          </div>
+          <div class="row gap-8">
+            <button class="text-btn" type="button" id="reset-working">RESTORE ORIGINAL</button>
+            <button class="text-btn" type="button" id="export-working">EXPORT VERSION</button>
+          </div>
+        </div>
+
+        <div class="version-strip" id="version-strip"></div>
+
+        <div class="clean-layout">
+          <div>
+            <!-- tabs -->
+            <div class="clean-tabs" role="tablist">
+              <button class="clean-tab active" type="button" data-clean-tab="missing" role="tab" aria-selected="true">
+                <span class="ct-no">01</span>
+                <span class="ct-name">缺失值</span>
+                <span class="ct-sub">MISSING VALUES</span>
+              </button>
+              <button class="clean-tab" type="button" data-clean-tab="duplicates" role="tab" aria-selected="false">
+                <span class="ct-no">02</span>
+                <span class="ct-name">重复值</span>
+                <span class="ct-sub">DUPLICATES</span>
+              </button>
+              <button class="clean-tab" type="button" data-clean-tab="outliers" role="tab" aria-selected="false">
+                <span class="ct-no">03</span>
+                <span class="ct-name">异常值</span>
+                <span class="ct-sub">OUTLIERS</span>
+              </button>
+              <button class="clean-tab" type="button" data-clean-tab="columns" role="tab" aria-selected="false">
+                <span class="ct-no">04</span>
+                <span class="ct-name">字段处理</span>
+                <span class="ct-sub">COLUMNS</span>
+              </button>
+            </div>
+
+            <!-- ============ MISSING ============ -->
+            <div class="clean-panel active" id="panel-missing">
+              <div class="op-card">
+                <div class="op-card-head">
+                  <div>
+                    <h2>缺失值处理</h2>
+                    <p>选择字段与填充策略。均值 / 中位数仅适用于数值字段；删除行会改变样本量，需谨慎使用。</p>
+                  </div>
+                  <span class="tag tag--blue">STEP 01</span>
+                </div>
+                <div class="op-card-body">
+                  <div class="op-controls">
+                    <div class="field">
+                      <label for="missing-field">目标字段</label>
+                      <select class="select" id="missing-field"></select>
+                    </div>
+                    <div class="field">
+                      <label for="missing-strategy">处理策略</label>
+                      <select class="select" id="missing-strategy">
+                        <option value="mean">均值填充 · MEAN</option>
+                        <option value="median">中位数填充 · MEDIAN</option>
+                        <option value="mode">众数填充 · MODE</option>
+                        <option value="custom">自定义值 · CUSTOM</option>
+                        <option value="drop-rows">删除含缺失的行 · DROP ROWS</option>
+                        <option value="drop-column">删除该字段 · DROP COLUMN</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="missing-value">自定义值</label>
+                      <input class="input" id="missing-value" type="text" placeholder="仅在 CUSTOM 时启用" disabled>
+                    </div>
+                  </div>
+
+                  <div class="impact-strip" id="missing-impact"></div>
+
+                  <div class="op-actions">
+                    <span class="table-note" id="missing-hint">选择字段后查看预计影响。</span>
+                    <button class="btn btn-sm btn-solid" type="button" id="apply-missing">APPLY CLEANING <span class="arw">→</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel mt-24">
+                <div class="panel-head">
+                  <h3>MISSING OVERVIEW / 缺失值概览</h3>
+                  <span class="table-note" id="missing-total">—</span>
+                </div>
+                <div class="table-wrap" id="missing-table"></div>
+              </div>
+            </div>
+
+            <!-- ============ DUPLICATES ============ -->
+            <div class="clean-panel" id="panel-duplicates">
+              <div class="op-card">
+                <div class="op-card-head">
+                  <div>
+                    <h2>重复值处理</h2>
+                    <p>默认基于所有字段判断完全重复记录。取消勾选字段后，将按选中字段组合识别重复。</p>
+                  </div>
+                  <span class="tag tag--blue">STEP 02</span>
+                </div>
+                <div class="op-card-body">
+                  <p class="field-label mb-8">MATCH FIELDS / 匹配字段</p>
+                  <div class="row gap-8 wrap mb-16" id="dup-fields"></div>
+
+                  <div class="impact-strip" id="dup-impact"></div>
+
+                  <div class="op-actions">
+                    <span class="table-note">删除后将保留首次出现的记录。</span>
+                    <button class="btn btn-sm btn-solid" type="button" id="apply-duplicates">REMOVE DUPLICATES <span class="arw">→</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel mt-24">
+                <div class="panel-head">
+                  <h3>DUPLICATE PREVIEW / 重复记录预览</h3>
+                  <span class="table-note" id="dup-count">—</span>
+                </div>
+                <div class="table-wrap" id="dup-table" style="max-height:320px;">
+                  <div class="empty-state">正在检查重复记录…</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ OUTLIERS ============ -->
+            <div class="clean-panel" id="panel-outliers">
+              <div class="op-card">
+                <div class="op-card-head">
+                  <div>
+                    <h2>异常值检测</h2>
+                    <p>IQR 方法基于四分位距，Z-Score 基于标准差。异常值不一定是错误数据，请结合业务含义决定是否删除。</p>
+                  </div>
+                  <span class="tag tag--blue">STEP 03</span>
+                </div>
+                <div class="op-card-body">
+                  <div class="op-controls">
+                    <div class="field">
+                      <label for="outlier-field">数值字段</label>
+                      <select class="select" id="outlier-field"></select>
+                    </div>
+                    <div class="field">
+                      <label>检测方法</label>
+                      <div class="seg" id="outlier-method">
+                        <button type="button" class="active" data-method="iqr">IQR</button>
+                        <button type="button" data-method="z">Z-SCORE</button>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="outlier-threshold">Z 阈值</label>
+                      <input class="input" id="outlier-threshold" type="number" value="3" min="1" max="6" step="0.5" disabled>
+                    </div>
+                  </div>
+
+                  <div class="impact-strip" id="outlier-impact">
+                    <div class="impact-cell"><div class="il">STATUS</div><div class="iv" style="font-size:13px;">等待检测</div></div>
+                    <div class="impact-arw">→</div>
+                    <div class="impact-cell"><div class="il">METHOD</div><div class="iv" style="font-size:13px;">—</div></div>
+                    <div class="impact-arw">→</div>
+                    <div class="impact-cell"><div class="il">OUTLIERS</div><div class="iv">—</div></div>
+                  </div>
+
+                  <div class="mt-16" id="outlier-chart-wrap" hidden>
+                    <div class="chart" id="outlier-chart" style="height:220px;"></div>
+                    <p class="chart-caption">红色柱表示超出判定边界的区间。图表基于当前工作版本计算。</p>
+                  </div>
+
+                  <div class="op-actions">
+                    <button class="btn btn-sm btn-ghost" type="button" id="keep-outliers" disabled>KEEP / 保留</button>
+                    <button class="btn btn-sm" type="button" id="detect-outliers">DETECT <span class="arw">→</span></button>
+                    <button class="btn btn-sm btn-solid" type="button" id="remove-outliers" disabled>DELETE OUTLIERS</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ COLUMNS ============ -->
+            <div class="clean-panel" id="panel-columns">
+              <div class="op-card">
+                <div class="op-card-head">
+                  <div>
+                    <h2>字段处理</h2>
+                    <p>重命名字段、转换数据类型或删除字段。保存后立即生成新的数据版本。</p>
+                  </div>
+                  <span class="tag tag--blue">STEP 04</span>
+                </div>
+                <div class="op-card-body" style="padding-top:8px;">
+                  <div class="field-ops" id="field-ops"></div>
+                  <p class="table-note" style="padding-top:12px;">
+                    后续版本将支持：字符串去空格、日期格式统一、分类变量编码。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- log -->
+          <aside class="clean-log">
+            <div class="log-head">
+              <span>CLEANING LOG / 清洗记录</span>
+              <span id="log-count">00</span>
+            </div>
+            <div class="log-list" id="log-list">
+              <div class="log-empty">还没有清洗操作。<br>所有变更都会记录在此。</div>
+            </div>
+            <div class="panel-foot" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="table-note" id="log-version">CURRENT · v1</span>
+              <a class="btn-link" href="analysis.html">GO TO ANALYSIS <span>→</span></a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/vendor/echarts.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/page-cleaning.js" defer></script>
+</body>
+</html>

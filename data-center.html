@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="数据中心 — 上传 CSV / Excel，自动识别字段类型，预览数据并查看质量概览。">
+  <title>Data Center / 数据中心 — DATA / INTELLIGENCE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="data">
+  <div id="app-header"></div>
+
+  <main class="page">
+    <section class="page-intro">
+      <div class="shell">
+        <div class="page-intro-top">
+          <span class="breadcrumb"><a href="index.html">DATA / INTELLIGENCE</a><span class="sep">/</span>DATA CENTER</span>
+          <span class="eyebrow">DATA INTAKE · v1.0</span>
+        </div>
+        <div class="page-intro-grid">
+          <div class="page-no">02</div>
+          <div>
+            <p class="eyebrow">DATA INTAKE / 数据接入</p>
+            <h1>DATA CENTER<span class="cn-title">数据中心</span></h1>
+            <p class="lede">
+              上传 CSV / Excel，自动识别字段并预览数据质量。
+            </p>
+          </div>
+          <div class="page-meta">
+            <div class="page-meta-row"><span>API MODE</span><b>MOCK / DEMO</b></div>
+            <div class="page-meta-row"><span>FILE FORMATS</span><b>CSV · XLSX · XLS</b></div>
+            <div class="page-meta-row"><span>PARSER</span><b>BROWSER / FASTAPI READY</b></div>
+            <div class="page-meta-row"><span>DATASETS</span><b id="meta-count">04</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= UPLOAD ================= -->
+    <section class="section section--tight" id="upload">
+      <div class="shell">
+        <div class="upload-panel" data-reveal>
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="上传数据文件">
+            <div class="upload-mark">+</div>
+            <h2 id="upload-title">DROP FILE HERE</h2>
+            <p id="upload-sub">拖拽文件到此处，或点击选择 · 单文件最大 20 MB</p>
+            <div class="upload-formats">
+              <span class="tag">CSV</span>
+              <span class="tag">XLSX</span>
+              <span class="tag">XLS</span>
+              <span class="tag tag--blue">UTF-8 / GBK</span>
+            </div>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls" hidden>
+          </div>
+
+          <aside class="upload-side">
+            <h3>INTAKE PROTOCOL / 接入流程</h3>
+            <ol>
+              <li>选择或拖入 CSV / Excel 文件，浏览器直接解析首行字段与数据行。</li>
+              <li>自动推断数值、文本、日期类型，并统计缺失值与重复记录。</li>
+              <li>在预览与字段结构中确认数据质量，再进入清洗或分析。</li>
+              <li>原始数据保持不变，清洗结果写入新的版本。</li>
+            </ol>
+            <div class="upload-foot">
+              NOTE — 当前为前端原型，上传文件保存在浏览器本地；<br>
+              接入 FastAPI 后将由 /api/datasets/upload 处理并返回 dataset_id。
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DATASET ================= -->
+    <section class="section section--tight">
+      <div class="shell">
+        <div class="between mb-16">
+          <span class="eyebrow eyebrow--ink">DATASET LIBRARY / 数据集库</span>
+          <span class="table-note" id="library-note">4 DEMO DATASETS · 0 USER UPLOAD</span>
+        </div>
+
+        <div class="data-layout">
+          <!-- picker -->
+          <aside class="dataset-picker" data-reveal>
+            <div class="picker-head">
+              <span>ALL DATASETS</span>
+              <span id="picker-count">04</span>
+            </div>
+            <div class="picker-list" id="dataset-picker"></div>
+            <div class="picker-foot">
+              DEMO DATA IS LABELED. UPLOADED FILES ARE STORED LOCALLY.
+            </div>
+          </aside>
+
+          <!-- detail -->
+          <section class="dataset-detail" data-reveal>
+            <div class="detail-head">
+              <div style="min-width:0;">
+                <p class="eyebrow eyebrow--blue mb-8" id="detail-source">DEMO DATASET</p>
+                <h2 id="detail-name">—</h2>
+                <p class="detail-sub" id="detail-sub">—</p>
+              </div>
+              <div class="detail-actions">
+                <button class="btn btn-sm btn-ghost" type="button" id="delete-dataset" hidden>DELETE</button>
+                <button class="btn btn-sm btn-ghost" type="button" id="export-csv">EXPORT CSV</button>
+                <a class="btn btn-sm" href="cleaning.html" id="link-cleaning">CLEAN DATA</a>
+                <a class="btn btn-sm btn-solid" href="analysis.html" id="link-analysis">ANALYZE <span class="arw">→</span></a>
+              </div>
+            </div>
+
+            <div class="detail-stats">
+              <div class="detail-stat">
+                <div class="ds-label">ROWS / 数据行</div>
+                <div class="ds-value" id="detail-rows">—</div>
+              </div>
+              <div class="detail-stat">
+                <div class="ds-label">COLUMNS / 字段</div>
+                <div class="ds-value" id="detail-cols">—</div>
+              </div>
+              <div class="detail-stat">
+                <div class="ds-label">COMPLETENESS / 完整度</div>
+                <div class="ds-value" id="detail-complete">—</div>
+              </div>
+              <div class="detail-stat">
+                <div class="ds-label">MISSING CELLS / 缺失</div>
+                <div class="ds-value" id="detail-missing">—</div>
+              </div>
+            </div>
+
+            <div class="tabbar" role="tablist">
+              <button type="button" class="active" data-tab="preview" role="tab" aria-selected="true">PREVIEW <span class="count">100</span></button>
+              <button type="button" data-tab="schema" role="tab" aria-selected="false">SCHEMA <span class="count" id="schema-count">—</span></button>
+              <button type="button" data-tab="quality" role="tab" aria-selected="false">QUALITY <span class="count" id="quality-count">—</span></button>
+            </div>
+
+            <!-- preview -->
+            <div class="tab-panel active" id="panel-preview" role="tabpanel">
+              <div class="preview-bar">
+                <div class="table-note">
+                  <span id="preview-note">FIRST 100 ROWS</span>
+                  <span>HORIZONTAL SCROLL →</span>
+                  <span>NULL VALUES MARKED IN RED</span>
+                </div>
+                <span class="table-note" id="preview-generated">—</span>
+              </div>
+              <div class="preview-table" id="preview-table"></div>
+            </div>
+
+            <!-- schema -->
+            <div class="tab-panel" id="panel-schema" role="tabpanel">
+              <div class="table-wrap" id="schema-wrap"></div>
+            </div>
+
+            <!-- quality -->
+            <div class="tab-panel" id="panel-quality" role="tabpanel">
+              <div class="quality-grid" id="quality-grid"></div>
+              <div class="grid">
+                <div class="span-8">
+                  <div class="table-wrap" id="quality-table"></div>
+                </div>
+                <div class="span-4">
+                  <div class="panel">
+                    <div class="panel-head"><h3>QUALITY NOTES / 质量提示</h3></div>
+                    <div class="panel-body" id="quality-notes"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/page-data.js" defer></script>
+</body>
+</html>

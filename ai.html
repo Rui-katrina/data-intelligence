@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Intelligence — 用自然语言提问，获得结构化、可解释的数据分析解读。">
+  <title>AI Intelligence / 智能解读 — DATA / INTELLIGENCE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="ai">
+  <div id="app-header"></div>
+
+  <main class="page">
+    <section class="page-intro">
+      <div class="shell">
+        <div class="page-intro-top">
+          <span class="breadcrumb"><a href="index.html">DATA / INTELLIGENCE</a><span class="sep">/</span>AI INTELLIGENCE</span>
+          <span class="eyebrow">EXPLAIN · NOT INVENT</span>
+        </div>
+        <div class="page-intro-grid">
+          <div class="page-no">05</div>
+          <div>
+            <p class="eyebrow">NATURAL LANGUAGE ANALYST / 智能解读</p>
+            <h1>AI INTELLIGENCE<span class="cn-title">AI 智能解读</span></h1>
+            <p class="lede">
+              用自然语言提问，AI 基于当前数据集给出结构化解读。
+            </p>
+          </div>
+          <div class="page-meta">
+            <div class="page-meta-row"><span>CONTEXT</span><b id="meta-context">retail_sales_2024.csv</b></div>
+            <div class="page-meta-row"><span>ENGINE</span><b>STATS → EXPLANATION</b></div>
+            <div class="page-meta-row"><span>AI MODE</span><b>DEMO / LABELED</b></div>
+            <div class="page-meta-row"><span>GUARDRAIL</span><b>NO FABRICATION</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="shell">
+        <div class="ai-layout">
+          <!-- 上下文 -->
+          <aside class="ai-context">
+            <div class="ctx-block">
+              <h3>CONTEXT DATASET / 数据集上下文</h3>
+              <select class="select" id="ai-dataset" style="font-size:11.5px;"></select>
+              <p class="ctx-dataset-meta mt-8" id="ai-dataset-meta">—</p>
+            </div>
+
+            <div class="ctx-block ctx-block--schema">
+              <h3>SCHEMA / 字段</h3>
+              <div class="ctx-schema" id="ai-schema"></div>
+            </div>
+
+            <div class="ctx-block">
+              <h3>SUGGESTED / 建议提问</h3>
+              <div class="prompt-list" id="ai-suggestions">
+                <button type="button" class="prompt-item">帮我分析这份数据</button>
+                <button type="button" class="prompt-item">哪些因素对销售额影响最大？</button>
+                <button type="button" class="prompt-item">比较两个群体是否存在显著差异</button>
+                <button type="button" class="prompt-item">帮我发现数据中的异常</button>
+                <button type="button" class="prompt-item">根据历史数据预测未来趋势</button>
+                <button type="button" class="prompt-item">对客户进行聚类分析</button>
+              </div>
+            </div>
+
+            <div class="ctx-block">
+              <p class="table-note" style="line-height:1.8;">
+                涉及模型的数字标记为 DEMO；描述性统计实时计算。
+              </p>
+            </div>
+          </aside>
+
+          <!-- 对话 -->
+          <section class="ai-main">
+            <div class="ai-head">
+              <div class="ai-head-left">
+                <span class="ai-sigil">AI</span>
+                <div>
+                  <h2>INTELLIGENCE ANALYST</h2>
+                  <span class="ai-status"><span class="status-dot status-dot--blue"></span><span id="ai-status-label">ONLINE · CONTEXT READY</span></span>
+                </div>
+              </div>
+              <div class="row gap-8">
+                <button class="text-btn" type="button" id="new-chat">NEW CHAT</button>
+                <button class="btn btn-sm btn-solid" type="button" id="generate-report">GENERATE REPORT <span class="arw">→</span></button>
+              </div>
+            </div>
+
+            <div class="ai-transcript" id="ai-transcript"></div>
+
+            <div class="ai-composer">
+              <div class="ai-composer-inner">
+                <textarea id="ai-input" rows="1" placeholder="用自然语言提问，例如：哪些因素对销售额影响最大？"></textarea>
+                <button class="ai-send" type="button" id="ai-send" aria-label="发送问题">↑</button>
+              </div>
+              <div class="ai-composer-foot">
+                <span>ENTER TO SEND · SHIFT + ENTER NEWLINE</span>
+                <span>DEMO ENGINE · RESULTS ARE LABELED</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/vendor/echarts.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mock-results.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/page-ai.js" defer></script>
+</body>
+</html>

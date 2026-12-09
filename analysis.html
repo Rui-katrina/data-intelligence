@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="分析工作室 — T 检验、卡方检验、解释性回归、预测性回归、分类与聚类六项核心分析方法。">
+  <title>Analysis Studio / 分析工作室 — DATA / INTELLIGENCE</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="analysis">
+  <div id="app-header"></div>
+
+  <main class="page">
+    <section class="page-intro">
+      <div class="shell">
+        <div class="page-intro-top">
+          <span class="breadcrumb"><a href="index.html">DATA / INTELLIGENCE</a><span class="sep">/</span>ANALYSIS STUDIO</span>
+          <span class="eyebrow">SIX METHODS · ONE PIPELINE</span>
+        </div>
+        <div class="page-intro-grid">
+          <div class="page-no">04</div>
+          <div>
+            <p class="eyebrow">ANALYSIS STUDIO / 分析工作室</p>
+            <h1>ANALYSIS<span class="cn-title">分析工作室</span></h1>
+            <p class="lede">
+              选择方法，配置变量与参数，运行分析。
+            </p>
+          </div>
+          <div class="page-meta">
+            <div class="page-meta-row"><span>METHODS</span><b>06 / 核心方法</b></div>
+            <div class="page-meta-row"><span>ENGINE</span><b>SCIPY · STATSMODELS · SKLEARN</b></div>
+            <div class="page-meta-row"><span>API MODE</span><b>MOCK / DEMO OUTPUT</b></div>
+            <div class="page-meta-row"><span>DATASETS</span><b id="meta-datasets">04</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="shell">
+        <div class="between mb-16">
+          <span class="eyebrow eyebrow--ink">SELECT METHOD / 选择分析方法</span>
+          <span class="table-note">01 — 06 · 参数化工作区</span>
+        </div>
+
+        <div class="method-grid" data-reveal>
+          <button class="method-card active" type="button" data-method="ttest">
+            <span class="method-top"><span class="mc-no">01</span><span class="mc-en">T-TEST / 均值差异</span></span>
+            <h3>T 检验</h3>
+            <span class="mc-cn">COMPARE TWO MEANS</span>
+            <span class="mc-foot"><span>t · p · CI</span><span class="arw">→</span></span>
+          </button>
+          <button class="method-card" type="button" data-method="chi">
+            <span class="method-top"><span class="mc-no">02</span><span class="mc-en">CHI-SQUARE / 分类关联</span></span>
+            <h3>卡方检验</h3>
+            <span class="mc-cn">TEST INDEPENDENCE</span>
+            <span class="mc-foot"><span>χ² · V</span><span class="arw">→</span></span>
+          </button>
+          <button class="method-card" type="button" data-method="explanatory">
+            <span class="method-top"><span class="mc-no">03</span><span class="mc-en">EXPLANATORY / 因素解释</span></span>
+            <h3>解释性回归</h3>
+            <span class="mc-cn">EXPLAIN VARIANCE</span>
+            <span class="mc-foot"><span>OLS · R²</span><span class="arw">→</span></span>
+          </button>
+          <button class="method-card" type="button" data-method="predictive">
+            <span class="method-top"><span class="mc-no">04</span><span class="mc-en">PREDICTIVE / 连续预测</span></span>
+            <h3>预测性回归</h3>
+            <span class="mc-cn">FORECAST VALUES</span>
+            <span class="mc-foot"><span>MAE · RMSE</span><span class="arw">→</span></span>
+          </button>
+          <button class="method-card" type="button" data-method="classification">
+            <span class="method-top"><span class="mc-no">05</span><span class="mc-en">CLASSIFICATION / 类别预测</span></span>
+            <h3>分类模型</h3>
+            <span class="mc-cn">PREDICT CLASSES</span>
+            <span class="mc-foot"><span>F1 · AUC</span><span class="arw">→</span></span>
+          </button>
+          <button class="method-card" type="button" data-method="clustering">
+            <span class="method-top"><span class="mc-no">06</span><span class="mc-en">CLUSTERING / 结构发现</span></span>
+            <h3>聚类分析</h3>
+            <span class="mc-cn">DISCOVER GROUPS</span>
+            <span class="mc-foot"><span>K · SILHOUETTE</span><span class="arw">→</span></span>
+          </button>
+        </div>
+
+        <div class="analysis-layout">
+          <!-- 配置 -->
+          <aside class="config-panel">
+            <div class="config-head">
+              <div>
+                <h2 id="config-title">T 检验</h2>
+                <p id="config-en">T-TEST · STEP 01</p>
+              </div>
+              <span class="tag tag--blue" id="config-no">01</span>
+            </div>
+            <div class="config-body" id="config-body"></div>
+            <div class="config-foot">
+              <div class="hint"><span class="status-dot status-dot--red"></span>DEMO MODE — 结果用于界面演示，非真实计算</div>
+              <button class="btn btn-block btn-solid" type="button" id="run-analysis">RUN ANALYSIS <span class="arw">→</span></button>
+            </div>
+          </aside>
+
+          <!-- 工作区 -->
+          <section class="workbench">
+            <div class="workbench-head">
+              <div>
+                <h2 id="wb-title">T 检验工作区</h2>
+                <p class="wb-meta" id="wb-meta">T-TEST · COMPARE GROUP MEANS</p>
+              </div>
+              <span class="tag" id="wb-status">READY</span>
+            </div>
+            <div class="workbench-body">
+              <div class="wb-placeholder" id="wb-placeholder">
+                <span class="ph-no" id="ph-no">01</span>
+                <p class="eyebrow" id="ph-en">T-TEST / 均值差异</p>
+                <h3 id="ph-title">T 检验</h3>
+                <p id="ph-desc">比较两组样本均值是否存在统计显著差异，支持单样本、独立样本、配对与 Welch 检验。</p>
+                <div class="method-note" id="ph-note">
+                  假设：观测相互独立；独立样本 t 检验假设方差齐性，Welch 检验对此不做要求。
+                </div>
+                <div class="row gap-8 wrap" id="ph-outputs">
+                  <span class="tag">t 统计量</span>
+                  <span class="tag">p 值</span>
+                  <span class="tag">置信区间</span>
+                  <span class="tag">效应量</span>
+                </div>
+              </div>
+
+              <div class="run-progress" id="run-progress">
+                <div class="progress-step" data-step="0">
+                  <span class="ps-no">1</span>
+                  <span><span class="ps-name">参数校验</span><span class="ps-sub">VALIDATE VARIABLES &amp; PARAMETERS</span></span>
+                  <span class="ps-state">PENDING</span>
+                </div>
+                <div class="progress-step" data-step="1">
+                  <span class="ps-no">2</span>
+                  <span><span class="ps-name">执行计算</span><span class="ps-sub">STATISTICAL ENGINE / MODEL FIT</span></span>
+                  <span class="ps-state">PENDING</span>
+                </div>
+                <div class="progress-step" data-step="2">
+                  <span class="ps-no">3</span>
+                  <span><span class="ps-name">结构化结果</span><span class="ps-sub">METRICS · TABLES · CHARTS</span></span>
+                  <span class="ps-state">PENDING</span>
+                </div>
+                <div class="progress-step" data-step="3">
+                  <span class="ps-no">4</span>
+                  <span><span class="ps-name">AI 解读</span><span class="ps-sub">COMPOSE EXPLANATION FROM RESULTS</span></span>
+                  <span class="ps-state">PENDING</span>
+                </div>
+                <div class="bar-track"><i id="run-bar"></i></div>
+                <p class="table-note mt-16">演示模式：步骤动画用于展示工作流，结果由前端示例数据提供。</p>
+              </div>
+
+              <div class="result-inline" id="result-inline">
+                <div class="demo-banner">
+                  <strong>DEMO</strong>
+                  <span>以下指标为界面演示数据，不代表真实统计计算结果。接入 FastAPI 后，将由 /api/analysis/* 返回真实结果。</span>
+                </div>
+                <div class="between">
+                  <h3 id="result-title" style="font-size:20px;letter-spacing:-0.02em;">—</h3>
+                  <span class="tag tag--blue" id="result-task">—</span>
+                </div>
+                <div class="result-metrics" id="result-metrics"></div>
+                <div class="result-chart">
+                  <div class="chart-panel-head">
+                    <span id="result-chart-title">RESULT FIGURE</span>
+                    <span>DEMO OUTPUT</span>
+                  </div>
+                  <div class="chart" id="result-chart"></div>
+                </div>
+                <p class="body-s mt-16" id="result-summary"></p>
+                <div class="result-actions">
+                  <a class="btn btn-sm btn-solid" href="results.html?task=ttest" id="open-result">OPEN FULL RESULT <span class="arw">→</span></a>
+                  <button class="btn btn-sm btn-ghost" type="button" id="rerun">RUN AGAIN</button>
+                  <a class="btn btn-sm btn-ghost" href="ai.html">ASK AI ABOUT THIS <span class="arw">→</span></a>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/vendor/echarts.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mock-results.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/page-analysis.js" defer></script>
+</body>
+</html>

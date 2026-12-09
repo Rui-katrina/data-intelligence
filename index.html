@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DATA / INTELLIGENCE — 从数据到智能的一体化数据分析平台。数据导入、清洗、统计建模、可视化与 AI 解读。">
+  <title>DATA / INTELLIGENCE — From Data to Intelligence</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="home">
+  <div id="app-header"></div>
+
+  <main class="page">
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="shell">
+        <div class="hero-meta">
+          <span class="eyebrow">01 — INTELLIGENCE PLATFORM</span>
+          <span class="eyebrow">STATISTICS · MACHINE LEARNING · AI</span>
+          <span class="eyebrow">VOL. 01 / DEC 2026</span>
+        </div>
+
+        <div class="hero-main">
+          <div class="hero-title">
+            <h1 class="display">
+              <span class="line">DATA <span class="slash">/</span></span>
+              <span class="line intel">INTELLIGENCE<span class="dot" aria-hidden="true"></span></span>
+            </h1>
+            <p class="hero-tagline">From Data to Intelligence.</p>
+          </div>
+        </div>
+
+        <div class="hero-lower">
+          <div>
+            <p class="lede">
+              上传数据，完成清洗、统计分析与 AI 解读。全流程无需写代码。
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-solid" href="analysis.html">START ANALYSIS <span class="arw">→</span></a>
+              <a class="btn" href="data-center.html#upload">UPLOAD DATA</a>
+            </div>
+          </div>
+
+          <div class="hero-spec">
+            <div class="hero-spec-row"><span>ANALYSIS METHODS</span><strong>06 / 核心方法</strong></div>
+            <div class="hero-spec-row"><span>SUPPORTED FILES</span><strong>CSV · XLSX · XLS</strong></div>
+            <div class="hero-spec-row"><span>DATA PIPELINE</span><strong>VERSIONED / 可追溯</strong></div>
+            <div class="hero-spec-row"><span>AI LAYER</span><strong>EXPLAIN · NOT INVENT</strong></div>
+          </div>
+
+          <div class="hero-figure" aria-hidden="true">
+            <div class="hero-figure-head">
+              <span>FIG. 01 — SIGNAL / NOISE</span>
+              <span>n = 1,284</span>
+            </div>
+            <svg viewBox="0 0 520 196" role="img" aria-label="数据趋势示意图">
+              <g stroke="#F4F1E9" stroke-opacity="0.16" stroke-width="1">
+                <line x1="0" y1="32" x2="520" y2="32"/>
+                <line x1="0" y1="72" x2="520" y2="72"/>
+                <line x1="0" y1="112" x2="520" y2="112"/>
+                <line x1="0" y1="152" x2="520" y2="152"/>
+                <line x1="65" y1="0" x2="65" y2="176"/>
+                <line x1="160" y1="0" x2="160" y2="176"/>
+                <line x1="255" y1="0" x2="255" y2="176"/>
+                <line x1="350" y1="0" x2="350" y2="176"/>
+                <line x1="445" y1="0" x2="445" y2="176"/>
+              </g>
+              <g font-family="monospace" font-size="7" fill="#F4F1E9" fill-opacity="0.62">
+                <text x="2" y="188">0</text>
+                <text x="148" y="188">25</text>
+                <text x="243" y="188">50</text>
+                <text x="338" y="188">75</text>
+                <text x="424" y="188">100</text>
+                <text x="493" y="24">SIGNAL</text>
+                <text x="493" y="35">0.82</text>
+              </g>
+              <polyline
+                points="12,150 44,141 76,146 108,127 140,133 172,112 204,118 236,99 268,107 300,84 332,92 364,72 396,78 428,55 460,62 492,41"
+                fill="none" stroke="#F4F1E9" stroke-width="1.6"/>
+              <g fill="#F4F1E9">
+                <circle cx="12" cy="150" r="2"/>
+                <circle cx="108" cy="127" r="2"/>
+                <circle cx="204" cy="118" r="2"/>
+                <circle cx="300" cy="84" r="2"/>
+                <circle cx="396" cy="78" r="2"/>
+                <circle cx="492" cy="41" r="2"/>
+              </g>
+              <line x1="396" y1="0" x2="396" y2="176" stroke="#E94B35" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="396" cy="78" r="4" fill="#E94B35"/>
+              <g font-family="monospace" font-size="7" fill="#FFD7D0">
+                <text x="403" y="76">OUTLIER</text>
+                <text x="403" y="87">+2.4σ</text>
+              </g>
+              <line x1="0" y1="176" x2="520" y2="176" stroke="#F4F1E9" stroke-width="1"/>
+            </svg>
+            <div class="hero-figure-foot">
+              <span>ORDINAL TIME / 2024</span>
+              <span>SOURCE: DEMO DATASET</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATS ================= -->
+    <section class="shell">
+      <div class="stats-band" data-reveal>
+        <div class="stat-cell">
+          <div class="stat-label"><span>DATASETS / 数据集</span><span>01</span></div>
+          <div class="stat-value" id="stat-datasets">04</div>
+          <div class="stat-delta">READY</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span>ANALYSIS TASKS / 任务</span><span>02</span></div>
+          <div class="stat-value" id="stat-tasks">08</div>
+          <div class="stat-delta" id="stat-task-delta">COMPLETED</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label"><span>VARIABLES / 字段</span><span>03</span></div>
+          <div class="stat-value" id="stat-columns">45</div>
+          <div class="stat-delta">TOTAL</div>
+        </div>
+        <div class="stat-cell stat-cell--blue">
+          <div class="stat-label"><span>METHODS / 方法</span><span>04</span></div>
+          <div class="stat-value">06<small>核心</small></div>
+          <div class="stat-delta stat-delta--red">06 CORE METHODS</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RECENT ================= -->
+    <section class="section">
+      <div class="shell">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow mb-16">02 — WORKSPACE</p>
+            <h2>RECENT WORK<br><em>/ 最近工作</em></h2>
+          </div>
+          <div class="section-head-right">
+            <a class="btn-link" href="results.html">ALL RESULTS <span>→</span></a>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="span-7" data-reveal>
+            <div class="between mb-16">
+              <span class="eyebrow eyebrow--ink">RECENT DATASETS / 最近数据集</span>
+              <a class="text-btn" href="data-center.html">VIEW ALL</a>
+            </div>
+            <div class="dataset-index" id="recent-datasets">
+              <div class="empty-state">正在载入数据集…</div>
+            </div>
+          </div>
+
+          <div class="span-5" data-reveal>
+            <div class="between mb-16">
+              <span class="eyebrow eyebrow--ink">RECENT TASKS / 最近任务</span>
+              <a class="text-btn" href="results.html">VIEW ALL</a>
+            </div>
+            <div class="task-list" id="recent-tasks">
+              <div class="empty-state">正在载入任务…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAPABILITIES ================= -->
+    <section class="section section--tight">
+      <div class="shell">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow mb-16">03 — ANALYSIS STUDIO</p>
+            <h2>ANALYSIS METHODS<br><em>/ 六项方法</em></h2>
+          </div>
+          <div class="section-head-right">
+            <a class="btn-link" href="analysis.html">OPEN STUDIO <span>→</span></a>
+          </div>
+        </div>
+
+        <div class="cap-grid" data-reveal>
+          <a class="cap-card" href="analysis.html?type=ttest">
+            <div class="cap-top">
+              <span class="cap-no">01</span>
+              <span class="cap-en">T-TEST / 均值差异</span>
+            </div>
+            <h3>T 检验<span>COMPARE TWO MEANS</span></h3>
+            <p class="cap-desc">单样本、独立样本、配对与 Welch 检验，输出 t 值、p 值与置信区间。</p>
+            <div class="cap-foot"><span>OPEN METHOD</span><span class="arw">→</span></div>
+          </a>
+          <a class="cap-card" href="analysis.html?type=chi">
+            <div class="cap-top">
+              <span class="cap-no">02</span>
+              <span class="cap-en">CHI-SQUARE / 分类关联</span>
+            </div>
+            <h3>卡方检验<span>TEST INDEPENDENCE</span></h3>
+            <p class="cap-desc">分析分类变量是否独立，提供列联表、期望频数与 Cramér's V。</p>
+            <div class="cap-foot"><span>OPEN METHOD</span><span class="arw">→</span></div>
+          </a>
+          <a class="cap-card" href="analysis.html?type=explanatory">
+            <div class="cap-top">
+              <span class="cap-no">03</span>
+              <span class="cap-en">EXPLANATORY / 因素解释</span>
+            </div>
+            <h3>解释性回归<span>EXPLAIN VARIANCE</span></h3>
+            <p class="cap-desc">估计变量系数、显著性与模型解释力，识别与目标变量相关的因素。</p>
+            <div class="cap-foot"><span>OPEN METHOD</span><span class="arw">→</span></div>
+          </a>
+          <a class="cap-card" href="analysis.html?type=predictive">
+            <div class="cap-top">
+              <span class="cap-no">04</span>
+              <span class="cap-en">PREDICTIVE / 连续预测</span>
+            </div>
+            <h3>预测性回归<span>FORECAST VALUES</span></h3>
+            <p class="cap-desc">线性、Ridge、Lasso 与随机森林回归，评估 MAE、RMSE 与泛化能力。</p>
+            <div class="cap-foot"><span>OPEN METHOD</span><span class="arw">→</span></div>
+          </a>
+          <a class="cap-card" href="analysis.html?type=classification">
+            <div class="cap-top">
+              <span class="cap-no">05</span>
+              <span class="cap-en">CLASSIFICATION / 类别预测</span>
+            </div>
+            <h3>分类模型<span>PREDICT CLASSES</span></h3>
+            <p class="cap-desc">逻辑回归、决策树、随机森林与 KNN，输出混淆矩阵与分类报告。</p>
+            <div class="cap-foot"><span>OPEN METHOD</span><span class="arw">→</span></div>
+          </a>
+          <a class="cap-card" href="analysis.html?type=clustering">
+            <div class="cap-top">
+              <span class="cap-no">06</span>
+              <span class="cap-en">CLUSTERING / 结构发现</span>
+            </div>
+            <h3>聚类分析<span>DISCOVER GROUPS</span></h3>
+            <p class="cap-desc">K-Means、层次聚类与 DBSCAN，输出簇画像与轮廓系数。</p>
+            <div class="cap-foot"><span>OPEN METHOD</span><span class="arw">→</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/page-dashboard.js" defer></script>
+</body>
+</html>
