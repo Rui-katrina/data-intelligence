@@ -131,21 +131,26 @@
           }
         };
       });
-      // 离群点：由箱线统计量推导的稳定演示值（固定随机种子，结果可复现）
-      let s = 70921;
-      const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-      const outlierPts = [];
-      result.boxData.forEach(function (v, i) {
-        const iqr = v[3] - v[1];
-        const lowCount = 1 + Math.floor(rand() * 3);
-        const highCount = 1 + Math.floor(rand() * 3);
-        for (let k = 0; k < lowCount; k += 1) {
-          outlierPts.push([i, Math.max(30, Math.round(v[0] - (0.15 + rand() * 0.45) * iqr))]);
-        }
-        for (let k = 0; k < highCount; k += 1) {
-          outlierPts.push([i, Math.round(v[4] + (0.25 + rand() * 0.9) * iqr)]);
-        }
-      });
+      // 离群点：后端返回真实离群观测；演示模式下按箱线统计量稳定生成
+      let outlierPts;
+      if (Array.isArray(result.outliersByGroup)) {
+        outlierPts = result.outliersByGroup;
+      } else {
+        outlierPts = [];
+        let s = 70921;
+        const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        result.boxData.forEach(function (v, i) {
+          const iqr = v[3] - v[1];
+          const lowCount = 1 + Math.floor(rand() * 3);
+          const highCount = 1 + Math.floor(rand() * 3);
+          for (let k = 0; k < lowCount; k += 1) {
+            outlierPts.push([i, Math.max(30, Math.round(v[0] - (0.15 + rand() * 0.45) * iqr))]);
+          }
+          for (let k = 0; k < highCount; k += 1) {
+            outlierPts.push([i, Math.round(v[4] + (0.25 + rand() * 0.9) * iqr)]);
+          }
+        });
+      }
       const meanPts = result.groups.map(function (g, i) { return [i, g.mean]; });
       return init(el, base({
         grid: { left: 58, right: 30, top: 46, bottom: 52, containLabel: true },
@@ -286,16 +291,19 @@
     },
 
     residual: function (el, result) {
-      const pts = [];
-      // 演示散点：依据固定随机种子，结果稳定
-      let s = 98173;
-      const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-      for (let i = 0; i < 180; i += 1) {
-        const fitted = 40 + rand() * 320;
-        const u = Math.max(rand(), 0.0001);
-        const v = Math.max(rand(), 0.0001);
-        const noise = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * 44;
-        pts.push([Math.round(fitted), Math.round(noise)]);
+      let pts = result && Array.isArray(result.residualPoints) ? result.residualPoints : null;
+      if (!pts) {
+        pts = [];
+        // 演示散点：依据固定随机种子，结果稳定
+        let s = 98173;
+        const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        for (let i = 0; i < 180; i += 1) {
+          const fitted = 40 + rand() * 320;
+          const u = Math.max(rand(), 0.0001);
+          const v = Math.max(rand(), 0.0001);
+          const noise = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * 44;
+          pts.push([Math.round(fitted), Math.round(noise)]);
+        }
       }
       return init(el, base({
         grid: { left: 58, right: 26, top: 46, bottom: 52, containLabel: true },
@@ -336,25 +344,33 @@
       }));
     },
 
-    residualHist: function (el) {
-      const bins = [];
-      const values = [];
-      let s = 4417;
-      const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-      for (let i = 0; i < 180; i += 1) {
-        const u = Math.max(rand(), 0.0001);
-        const v = Math.max(rand(), 0.0001);
-        values.push(Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * 44);
-      }
-      const min = -160;
-      const step = 16;
-      const counts = new Array(21).fill(0);
-      values.forEach(function (x) {
-        const idx = Math.min(20, Math.max(0, Math.floor((x - min) / step)));
-        counts[idx] += 1;
-      });
-      for (let i = 0; i < 21; i += 1) {
-        bins.push(String(min + i * step));
+    residualHist: function (el, result) {
+      const real = result && result.residualHist;
+      let bins;
+      let counts;
+      if (real && Array.isArray(real.labels) && Array.isArray(real.counts)) {
+        bins = real.labels;
+        counts = real.counts;
+      } else {
+        bins = [];
+        const values = [];
+        let s = 4417;
+        const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        for (let i = 0; i < 180; i += 1) {
+          const u = Math.max(rand(), 0.0001);
+          const v = Math.max(rand(), 0.0001);
+          values.push(Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * 44);
+        }
+        const min = -160;
+        const step = 16;
+        counts = new Array(21).fill(0);
+        values.forEach(function (x) {
+          const idx = Math.min(20, Math.max(0, Math.floor((x - min) / step)));
+          counts[idx] += 1;
+        });
+        for (let i = 0; i < 21; i += 1) {
+          bins.push(String(min + i * step));
+        }
       }
       return init(el, base({
         grid: { left: 52, right: 20, top: 26, bottom: 48, containLabel: true },
@@ -384,16 +400,26 @@
     },
 
     actualPredicted: function (el, result) {
-      let s = 551907;
-      const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-      const pts = [];
-      for (let i = 0; i < 140; i += 1) {
-        const actual = Math.round((35 + rand() * 105) * 10) / 10;
-        const u = Math.max(rand(), 0.0001);
-        const v = Math.max(rand(), 0.0001);
-        const noise = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * 13.5;
-        pts.push([actual, Math.max(20, Math.round((actual + noise) * 10) / 10)]);
+      let pts = result && Array.isArray(result.actualPredicted) ? result.actualPredicted : null;
+      if (!pts) {
+        let s = 551907;
+        const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        pts = [];
+        for (let i = 0; i < 140; i += 1) {
+          const actual = Math.round((35 + rand() * 105) * 10) / 10;
+          const u = Math.max(rand(), 0.0001);
+          const v = Math.max(rand(), 0.0001);
+          const noise = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * 13.5;
+          pts.push([actual, Math.max(20, Math.round((actual + noise) * 10) / 10)]);
+        }
       }
+      let lo = Infinity;
+      let hi = -Infinity;
+      pts.forEach(function (p) {
+        lo = Math.min(lo, p[0], p[1]);
+        hi = Math.max(hi, p[0], p[1]);
+      });
+      if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
       return init(el, base({
         grid: { left: 58, right: 28, top: 46, bottom: 52, containLabel: true },
         legend: legend({ icon: "circle", itemWidth: 8, itemHeight: 8, itemGap: 24 }),
@@ -427,7 +453,7 @@
           {
             name: "y = x",
             type: "line",
-            data: [[20, 20], [140, 140]],
+            data: [[lo, lo], [hi, hi]],
             symbol: "none",
             lineStyle: { color: C.red, width: 1.2, type: "dashed" },
             silent: true
@@ -475,14 +501,22 @@
     },
 
     confusion: function (el, result) {
-      const labels = result.confusion.labels;
-      const m = result.confusion.matrix;
-      const data = [
-        [0, 0, m[0][0]], [1, 0, m[0][1]],
-        [0, 1, m[1][0]], [1, 1, m[1][1]]
-      ];
+      const labels = result.confusion.labels || [];
+      const m = result.confusion.matrix || [];
+      const n = labels.length;
+      const data = [];
+      let maxV = 0;
+      for (let i = 0; i < n; i += 1) {
+        for (let j = 0; j < n; j += 1) {
+          const v = (m[i] && m[i][j]) || 0;
+          data.push([j, i, v]);
+          if (v > maxV) maxV = v;
+        }
+      }
+      const cellFont = n <= 2 ? 22 : n === 3 ? 15 : 11;
+      const labelFont = n <= 2 ? 10.5 : n === 3 ? 9.5 : 8;
       return init(el, base({
-        grid: { left: 100, right: 78, top: 40, bottom: 54, containLabel: true },
+        grid: { left: n > 3 ? 128 : 100, right: 78, top: 40, bottom: 58, containLabel: true },
         tooltip: {
           trigger: "item",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
@@ -491,25 +525,31 @@
             return `真实：${labels[p.data[1]]}<br/>预测：${labels[p.data[0]]}<br/>样本数：${p.data[2]}`;
           }
         },
-        xAxis: categoryAxis(["预测 " + labels[0], "预测 " + labels[1]], {
+        xAxis: categoryAxis(labels.map(function (l) { return "预测 " + l; }), {
           name: "预测标签",
           nameLocation: "middle",
-          nameGap: 30,
+          nameGap: 32,
           splitLine: { show: false },
-          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
+          axisLabel: {
+            color: C.ink, fontSize: labelFont, fontFamily: FONT,
+            interval: 0, width: 72, overflow: "break", lineHeight: 12
+          }
         }),
-        yAxis: categoryAxis(["真实 " + labels[0], "真实 " + labels[1]], {
+        yAxis: categoryAxis(labels.map(function (l) { return "真实 " + l; }), {
           name: "真实标签",
           nameLocation: "middle",
-          nameGap: 78,
+          nameGap: n > 3 ? 110 : 84,
           nameRotate: 90,
           splitLine: { show: false },
-          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
+          axisLabel: {
+            color: C.ink, fontSize: labelFont, fontFamily: FONT,
+            interval: 0, width: 72, overflow: "break", lineHeight: 12
+          }
         }),
         visualMap: {
           show: true,
           min: 0,
-          max: Math.max(m[0][0], m[0][1], m[1][0], m[1][1]),
+          max: maxV || 1,
           orient: "vertical",
           right: 12,
           top: "middle",
@@ -524,7 +564,7 @@
           data: data,
           label: {
             show: true,
-            fontSize: 22,
+            fontSize: cellFont,
             fontFamily: FONT,
             color: C.ink,
             fontWeight: 500

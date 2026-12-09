@@ -351,6 +351,7 @@
   const TASK_KEY = "di.tasks";
   const LOG_KEY = "di.logs";
   const CURRENT_KEY = "di.current";
+  const RESULT_KEY = "di.results";
 
   const Store = {
     demoDatasets: DEMO_DATASETS,
@@ -520,6 +521,23 @@
       const custom = readJSON(local, TASK_KEY, []);
       custom.unshift(task);
       writeJSON(local, TASK_KEY, custom.slice(0, 40));
+    },
+
+    /* 真实分析结果（由后端计算，供结果中心展示） */
+    saveResult: function (result) {
+      if (!result || !result.taskId) return false;
+      const all = readJSON(local, RESULT_KEY, {});
+      all[result.taskId] = result;
+      const ids = Object.keys(all).sort(function (a, b) {
+        return String(all[a].completedAt || "").localeCompare(String(all[b].completedAt || ""));
+      });
+      while (ids.length > 12) delete all[ids.shift()];
+      return writeJSON(local, RESULT_KEY, all);
+    },
+
+    getResult: function (taskId) {
+      const all = readJSON(local, RESULT_KEY, {});
+      return all[taskId] || null;
     },
 
     clearDemoState: function () {
