@@ -11,15 +11,22 @@
   const MONO = "'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace";
   const C = {
     ink: "#171717",
-    muted: "#77736C",
+    muted: "#5F5B54",
     line: "#D8D4CA",
+    grid: "#E6E2D7",
+    axis: "#4A463F",
     blue: "#3547B8",
     red: "#E94B35",
+    teal: "#2C7A6F",
+    amber: "#C08A3E",
     surface: "#FAF9F5",
     bg: "#F4F1E9",
     olive: "#8C8577",
     green: "#3E7A4E"
   };
+
+  // 学术图表式配色：主蓝 / 青绿 / 琥珀，红仅用于强调与参考线
+  const SERIES = [C.blue, C.teal, C.amber];
 
   const instances = [];
 
@@ -56,11 +63,23 @@
 
   function axis(extra) {
     return Object.assign({
-      axisLine: { lineStyle: { color: C.line, width: 1 } },
-      axisTick: { show: false },
-      axisLabel: { color: C.muted, fontSize: 9, fontFamily: MONO, margin: 10 },
-      splitLine: { lineStyle: { color: "#E7E2D7", width: 1 } },
-      nameTextStyle: { color: C.muted, fontSize: 9, fontFamily: MONO }
+      axisLine: { show: true, lineStyle: { color: C.axis, width: 1 } },
+      axisTick: { show: true, length: 3, lineStyle: { color: C.axis, width: 1 } },
+      axisLabel: { color: C.muted, fontSize: 10, fontFamily: MONO, margin: 9 },
+      splitLine: { show: true, lineStyle: { color: C.grid, width: 1 } },
+      nameTextStyle: { color: C.muted, fontSize: 10.5, fontFamily: FONT }
+    }, extra || {});
+  }
+
+  function legend(extra) {
+    return Object.assign({
+      top: 2,
+      left: "center",
+      icon: "roundRect",
+      itemWidth: 16,
+      itemHeight: 4,
+      itemGap: 18,
+      textStyle: { color: C.muted, fontSize: 10.5, fontFamily: FONT }
     }, extra || {});
   }
 
@@ -69,8 +88,8 @@
       animationDuration: 520,
       animationEasing: "cubicOut",
       textStyle: { fontFamily: FONT, color: C.ink },
-      color: [C.blue, C.red, C.ink, C.olive, C.green],
-      grid: { left: 46, right: 20, top: 26, bottom: 34, containLabel: true },
+      color: SERIES,
+      grid: { left: 52, right: 24, top: 46, bottom: 44, containLabel: true },
       tooltip: {
         trigger: "axis",
         backgroundColor: C.surface,
@@ -88,8 +107,7 @@
     return axis(Object.assign({
       type: "category",
       data: data,
-      boundaryGap: true,
-      splitLine: { show: false }
+      boundaryGap: true
     }, extra || {}));
   }
 
@@ -102,29 +120,91 @@
   const kinds = {
     boxplot: function (el, result) {
       const names = result.groups.map(function (g) { return g.name; });
-      return init(el, base({
-        grid: { left: 52, right: 22, top: 26, bottom: 42, containLabel: true },
-        tooltip: Object.assign(base().tooltip, {
-          formatter: function (p) {
-            const v = p.data;
-            return `<b>${p.name}</b><br/>最大值 ${v[5]}<br/>Q3 ${v[4]}<br/>中位数 ${v[3]}<br/>Q1 ${v[2]}<br/>最小值 ${v[1]}`;
+      const fills = ["rgba(53,71,184,0.07)", "rgba(44,122,111,0.08)", "rgba(192,138,62,0.10)"];
+      const boxes = result.boxData.map(function (v, i) {
+        return {
+          value: v,
+          itemStyle: {
+            color: fills[i % fills.length],
+            borderColor: SERIES[i % SERIES.length],
+            borderWidth: 1.5
           }
+        };
+      });
+      // 离群点：由箱线统计量推导的稳定演示值（固定随机种子，结果可复现）
+      let s = 70921;
+      const rand = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      const outlierPts = [];
+      result.boxData.forEach(function (v, i) {
+        const iqr = v[3] - v[1];
+        const lowCount = 1 + Math.floor(rand() * 3);
+        const highCount = 1 + Math.floor(rand() * 3);
+        for (let k = 0; k < lowCount; k += 1) {
+          outlierPts.push([i, Math.max(30, Math.round(v[0] - (0.15 + rand() * 0.45) * iqr))]);
+        }
+        for (let k = 0; k < highCount; k += 1) {
+          outlierPts.push([i, Math.round(v[4] + (0.25 + rand() * 0.9) * iqr)]);
+        }
+      });
+      const meanPts = result.groups.map(function (g, i) { return [i, g.mean]; });
+      return init(el, base({
+        grid: { left: 58, right: 30, top: 46, bottom: 52, containLabel: true },
+        legend: legend({ icon: "circle", itemWidth: 8, itemHeight: 8, itemGap: 22 }),
+        tooltip: {
+          trigger: "item",
+          backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
+          textStyle: { color: C.ink, fontSize: 11 }, extraCssText: "border-radius:0;box-shadow:none;",
+          formatter: function (p) {
+            if (p.seriesName === "离群值") return `<b>${p.name}</b><br/>离群观测 ${p.value[1]}`;
+            if (p.seriesName === "均值") return `<b>${p.name}</b><br/>均值 ${p.value[1]}`;
+            const v = Array.isArray(p.data) ? p.data : p.data.value;
+            return `<b>${p.name}</b><br/>最大值 ${v[4]}<br/>Q3 ${v[3]}<br/>中位数 ${v[2]}<br/>Q1 ${v[1]}<br/>最小值 ${v[0]}`;
+          }
+        },
+        xAxis: categoryAxis(names, {
+          name: "渠道",
+          nameLocation: "middle",
+          nameGap: 30,
+          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
         }),
-        xAxis: categoryAxis(names, { axisLabel: { color: C.ink, fontSize: 10, fontFamily: FONT } }),
         yAxis: valueAxis({
+          name: "客单价（元）",
+          nameLocation: "middle",
+          nameGap: 46,
+          nameRotate: 90,
           scale: true,
           axisLabel: {
-            color: C.muted, fontSize: 9, fontFamily: MONO,
+            color: C.muted, fontSize: 9.5, fontFamily: MONO,
             formatter: function (v) { return v >= 1000 ? v / 1000 + "k" : v; }
           }
         }),
-        series: [{
-          type: "boxplot",
-          data: result.boxData,
-          boxWidth: [18, 44],
-          itemStyle: { color: C.surface, borderColor: C.blue, borderWidth: 1.2 },
-          emphasis: { itemStyle: { borderColor: C.red, borderWidth: 1.5 } }
-        }]
+        series: [
+          {
+            name: "IQR 分布",
+            type: "boxplot",
+            data: boxes,
+            boxWidth: [26, 62],
+            itemStyle: { color: C.surface, borderColor: C.blue, borderWidth: 1.5 },
+            emphasis: { itemStyle: { borderWidth: 2 } }
+          },
+          {
+            name: "离群值",
+            type: "scatter",
+            data: outlierPts,
+            symbolSize: 5,
+            itemStyle: { color: C.surface, borderColor: C.blue, borderWidth: 1.2 },
+            z: 3
+          },
+          {
+            name: "均值",
+            type: "scatter",
+            data: meanPts,
+            symbol: "diamond",
+            symbolSize: 9,
+            itemStyle: { color: C.red, borderColor: C.surface, borderWidth: 1 },
+            z: 4
+          }
+        ]
       }));
     },
 
@@ -133,14 +213,21 @@
       const cols = result.contingency.colLabels;
       const obs = result.contingency.observed;
       const exp = result.contingency.expected;
+      const vars = String(result.variables || "").split(/\s*[×xX]\s*/);
+      const rowName = vars[0] || "行变量";
+      const colName = vars[1] || "列变量";
       const data = [];
+      let lo = Infinity;
+      let hi = -Infinity;
       for (let i = 0; i < rows.length; i += 1) {
         for (let j = 0; j < cols.length; j += 1) {
           data.push([j, i, obs[i][j], exp[i][j]]);
+          lo = Math.min(lo, obs[i][j]);
+          hi = Math.max(hi, obs[i][j]);
         }
       }
       return init(el, base({
-        grid: { left: 96, right: 30, top: 34, bottom: 30, containLabel: true },
+        grid: { left: 104, right: 74, top: 40, bottom: 54, containLabel: true },
         tooltip: {
           trigger: "item",
           backgroundColor: C.surface,
@@ -152,27 +239,48 @@
             return `<b>${rows[p.data[1]]} · ${cols[p.data[0]]}</b><br/>观察频数 ${p.data[2]}<br/>期望频数 ${p.data[3]}`;
           }
         },
-        xAxis: categoryAxis(cols, { type: "category", splitLine: { show: false } }),
-        yAxis: categoryAxis(rows, { type: "category", splitLine: { show: false } }),
+        xAxis: categoryAxis(cols, {
+          name: colName,
+          nameLocation: "middle",
+          nameGap: 30,
+          splitLine: { show: false },
+          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
+        }),
+        yAxis: categoryAxis(rows, {
+          type: "category",
+          name: rowName,
+          nameLocation: "middle",
+          nameGap: 82,
+          nameRotate: 90,
+          splitLine: { show: false },
+          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
+        }),
         visualMap: {
-          show: false,
-          min: 20,
-          max: 170,
-          inRange: { color: ["#FAF9F5", "#C9CEEA", C.blue] }
+          show: true,
+          min: lo,
+          max: hi,
+          orient: "vertical",
+          right: 12,
+          top: "middle",
+          itemWidth: 10,
+          itemHeight: 90,
+          text: ["高", "低"],
+          textStyle: { color: C.muted, fontSize: 9, fontFamily: MONO },
+          inRange: { color: ["#FAF9F5", "#AEB6E0", C.blue] }
         },
         series: [{
           type: "heatmap",
           data: data,
           label: {
             show: true,
-            fontFamily: MONO,
-            fontSize: 11,
+            fontFamily: FONT,
+            fontSize: 12,
             color: C.ink,
             formatter: function (p) { return p.data[2] + "\n(" + p.data[3] + ")"; },
-            lineHeight: 15
+            lineHeight: 17
           },
-          itemStyle: { borderColor: C.bg, borderWidth: 4 },
-          emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1 } }
+          itemStyle: { borderColor: C.surface, borderWidth: 2 },
+          emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1.5 } }
         }]
       }));
     },
@@ -190,24 +298,38 @@
         pts.push([Math.round(fitted), Math.round(noise)]);
       }
       return init(el, base({
-        grid: { left: 46, right: 20, top: 22, bottom: 38, containLabel: true },
+        grid: { left: 58, right: 26, top: 46, bottom: 52, containLabel: true },
+        legend: legend({ icon: "circle", itemWidth: 8, itemHeight: 8, left: "left" }),
         tooltip: {
           trigger: "item",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
           textStyle: { color: C.ink, fontSize: 11 }, extraCssText: "border-radius:0;box-shadow:none;",
           formatter: function (p) { return `拟合值 ${p.value[0]}<br/>残差 ${p.value[1]}`; }
         },
-        xAxis: valueAxis({ name: "拟合值", scale: true }),
-        yAxis: valueAxis({ name: "残差", scale: true }),
+        xAxis: valueAxis({
+          name: "拟合值",
+          nameLocation: "middle",
+          nameGap: 30,
+          scale: true
+        }),
+        yAxis: valueAxis({
+          name: "残差",
+          nameLocation: "middle",
+          nameGap: 44,
+          nameRotate: 90,
+          scale: true
+        }),
         series: [{
+          name: "残差",
           type: "scatter",
           data: pts,
           symbolSize: 5,
-          itemStyle: { color: C.blue, opacity: 0.45 },
+          itemStyle: { color: C.blue, opacity: 0.5 },
           markLine: {
             silent: true,
             symbol: "none",
-            lineStyle: { color: C.ink, width: 1, type: "dashed" },
+            lineStyle: { color: C.muted, width: 1, type: "dashed" },
+            label: { show: true, formatter: "0", position: "end", color: C.muted, fontSize: 9, fontFamily: MONO },
             data: [{ yAxis: 0 }]
           }
         }]
@@ -235,15 +357,28 @@
         bins.push(String(min + i * step));
       }
       return init(el, base({
-        grid: { left: 38, right: 16, top: 18, bottom: 30, containLabel: true },
-        xAxis: categoryAxis(bins, { axisLabel: { color: C.muted, fontSize: 8, fontFamily: MONO, interval: 4 } }),
-        yAxis: valueAxis({ splitLine: { show: false } }),
+        grid: { left: 52, right: 20, top: 26, bottom: 48, containLabel: true },
+        tooltip: {
+          trigger: "axis",
+          backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
+          textStyle: { color: C.ink, fontSize: 11 }, extraCssText: "border-radius:0;box-shadow:none;",
+          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(23,23,23,.05)" } },
+          formatter: function (p) { return `残差 ${p[0].name} 附近<br/>频数 ${p[0].value}`; }
+        },
+        xAxis: categoryAxis(bins, {
+          name: "残差区间",
+          nameLocation: "middle",
+          nameGap: 28,
+          axisLabel: { color: C.muted, fontSize: 9, fontFamily: MONO, interval: 3 }
+        }),
+        yAxis: valueAxis({ name: "频数", nameLocation: "end", nameGap: 12 }),
         series: [{
+          name: "频数",
           type: "bar",
           data: counts,
-          barCategoryGap: "12%",
-          itemStyle: { color: C.blue },
-          emphasis: { itemStyle: { color: C.red } }
+          barCategoryGap: "10%",
+          itemStyle: { color: C.blue, opacity: 0.85 },
+          emphasis: { itemStyle: { color: C.blue, opacity: 1 } }
         }]
       }));
     },
@@ -260,27 +395,41 @@
         pts.push([actual, Math.max(20, Math.round((actual + noise) * 10) / 10)]);
       }
       return init(el, base({
-        grid: { left: 46, right: 20, top: 22, bottom: 38, containLabel: true },
+        grid: { left: 58, right: 28, top: 46, bottom: 52, containLabel: true },
+        legend: legend({ icon: "circle", itemWidth: 8, itemHeight: 8, itemGap: 24 }),
         tooltip: {
           trigger: "item",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
           textStyle: { color: C.ink, fontSize: 11 }, extraCssText: "border-radius:0;box-shadow:none;",
           formatter: function (p) { return `真实 ${p.value[0]}<br/>预测 ${p.value[1]}`; }
         },
-        xAxis: valueAxis({ name: "真实值", scale: true }),
-        yAxis: valueAxis({ name: "预测值", scale: true }),
+        xAxis: valueAxis({
+          name: "真实值",
+          nameLocation: "middle",
+          nameGap: 30,
+          scale: true
+        }),
+        yAxis: valueAxis({
+          name: "预测值",
+          nameLocation: "middle",
+          nameGap: 44,
+          nameRotate: 90,
+          scale: true
+        }),
         series: [
           {
+            name: "预测值",
             type: "scatter",
             data: pts,
             symbolSize: 5,
-            itemStyle: { color: C.blue, opacity: 0.5 }
+            itemStyle: { color: C.blue, opacity: 0.55 }
           },
           {
+            name: "y = x",
             type: "line",
             data: [[20, 20], [140, 140]],
             symbol: "none",
-            lineStyle: { color: C.red, width: 1, type: "dashed" },
+            lineStyle: { color: C.red, width: 1.2, type: "dashed" },
             silent: true
           }
         ]
@@ -291,8 +440,9 @@
       const items = result.importance || [];
       const names = items.map(function (i) { return i.name; }).slice().reverse();
       const values = items.map(function (i) { return Math.round(i.value * 100); }).reverse();
+      const max = Math.max.apply(null, values.concat([1]));
       return init(el, base({
-        grid: { left: 108, right: 44, top: 14, bottom: 20, containLabel: true },
+        grid: { left: 116, right: 52, top: 26, bottom: 46, containLabel: true },
         tooltip: {
           trigger: "axis",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
@@ -300,17 +450,26 @@
           axisPointer: { type: "shadow", shadowStyle: { color: "rgba(53,71,184,.06)" } },
           formatter: function (p) { return `${p[0].name}<br/>重要性 ${p[0].value}%`; }
         },
-        xAxis: valueAxis({ splitLine: { show: true }, axisLabel: { color: C.muted, fontSize: 8, fontFamily: MONO, formatter: "{value}%" } }),
+        xAxis: valueAxis({
+          name: "重要性（%）",
+          nameLocation: "middle",
+          nameGap: 28,
+          axisLabel: { color: C.muted, fontSize: 9, fontFamily: MONO, formatter: "{value}%" }
+        }),
         yAxis: categoryAxis(names, {
-          axisLabel: { color: C.ink, fontSize: 9.5, fontFamily: MONO, width: 96, overflow: "truncate" },
-          axisLine: { show: false }
+          axisLabel: { color: C.ink, fontSize: 10, fontFamily: FONT, width: 104, overflow: "truncate" }
         }),
         series: [{
+          name: "重要性",
           type: "bar",
-          data: values,
-          barWidth: 9,
-          itemStyle: { color: C.blue },
-          label: { show: true, position: "right", color: C.muted, fontSize: 8, fontFamily: MONO, formatter: "{c}%" }
+          data: values.map(function (v) {
+            return {
+              value: v,
+              itemStyle: { color: C.blue, opacity: 0.35 + 0.65 * (v / max) }
+            };
+          }),
+          barWidth: 10,
+          label: { show: true, position: "right", color: C.ink, fontSize: 9.5, fontFamily: MONO, formatter: "{c}%" }
         }]
       }));
     },
@@ -323,7 +482,7 @@
         [0, 1, m[1][0]], [1, 1, m[1][1]]
       ];
       return init(el, base({
-        grid: { left: 70, right: 24, top: 30, bottom: 30, containLabel: true },
+        grid: { left: 100, right: 78, top: 40, bottom: 54, containLabel: true },
         tooltip: {
           trigger: "item",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
@@ -332,10 +491,32 @@
             return `真实：${labels[p.data[1]]}<br/>预测：${labels[p.data[0]]}<br/>样本数：${p.data[2]}`;
           }
         },
-        xAxis: Object.assign(categoryAxis(["预测 " + labels[0], "预测 " + labels[1]], { splitLine: { show: false } })),
-        yAxis: categoryAxis(["真实 " + labels[0], "真实 " + labels[1]], { splitLine: { show: false } }),
+        xAxis: categoryAxis(["预测 " + labels[0], "预测 " + labels[1]], {
+          name: "预测标签",
+          nameLocation: "middle",
+          nameGap: 30,
+          splitLine: { show: false },
+          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
+        }),
+        yAxis: categoryAxis(["真实 " + labels[0], "真实 " + labels[1]], {
+          name: "真实标签",
+          nameLocation: "middle",
+          nameGap: 78,
+          nameRotate: 90,
+          splitLine: { show: false },
+          axisLabel: { color: C.ink, fontSize: 10.5, fontFamily: FONT }
+        }),
         visualMap: {
-          show: false, min: 0, max: 140,
+          show: true,
+          min: 0,
+          max: Math.max(m[0][0], m[0][1], m[1][0], m[1][1]),
+          orient: "vertical",
+          right: 12,
+          top: "middle",
+          itemWidth: 10,
+          itemHeight: 90,
+          text: ["高", "低"],
+          textStyle: { color: C.muted, fontSize: 9, fontFamily: MONO },
           inRange: { color: ["#FAF9F5", "#AEB6E0", C.blue] }
         },
         series: [{
@@ -343,20 +524,21 @@
           data: data,
           label: {
             show: true,
-            fontSize: 20,
+            fontSize: 22,
             fontFamily: FONT,
             color: C.ink,
             fontWeight: 500
           },
-          itemStyle: { borderColor: C.bg, borderWidth: 4 },
-          emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1 } }
+          itemStyle: { borderColor: C.surface, borderWidth: 2 },
+          emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1.5 } }
         }]
       }));
     },
 
     roc: function (el, result) {
       return init(el, base({
-        grid: { left: 44, right: 20, top: 22, bottom: 38, containLabel: true },
+        grid: { left: 58, right: 28, top: 46, bottom: 50, containLabel: true },
+        legend: legend({ icon: "line", itemGap: 22 }),
         tooltip: {
           trigger: "axis",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
@@ -366,20 +548,37 @@
             return `FPR ${row.value[0]}<br/>TPR ${row.value[1]}`;
           }
         },
-        xAxis: valueAxis({ name: "FPR", min: 0, max: 1, splitNumber: 2 }),
-        yAxis: valueAxis({ name: "TPR", min: 0, max: 1, splitNumber: 2 }),
+        xAxis: valueAxis({
+          name: "假阳性率 FPR",
+          nameLocation: "middle",
+          nameGap: 30,
+          min: 0,
+          max: 1,
+          splitNumber: 2
+        }),
+        yAxis: valueAxis({
+          name: "真阳性率 TPR",
+          nameLocation: "middle",
+          nameGap: 44,
+          nameRotate: 90,
+          min: 0,
+          max: 1,
+          splitNumber: 2
+        }),
         series: [
           {
+            name: "ROC 曲线",
             type: "line",
             data: result.roc,
             symbol: "circle",
-            symbolSize: 3,
+            symbolSize: 4,
             smooth: false,
-            lineStyle: { color: C.blue, width: 1.6 },
+            lineStyle: { color: C.blue, width: 2 },
             itemStyle: { color: C.blue },
             areaStyle: { color: "rgba(53,71,184,0.07)" }
           },
           {
+            name: "随机基线",
             type: "line",
             data: [[0, 0], [1, 1]],
             symbol: "none",
@@ -397,30 +596,23 @@
         groups[p.cluster].push(p.value);
       });
       return init(el, base({
-        grid: { left: 44, right: 22, top: 20, bottom: 56, containLabel: true },
-        legend: {
-          bottom: 0,
-          icon: "rect",
-          itemWidth: 7,
-          itemHeight: 7,
-          itemGap: 16,
-          textStyle: { color: C.muted, fontSize: 9, fontFamily: FONT }
-        },
+        grid: { left: 56, right: 30, top: 46, bottom: 46, containLabel: true },
+        legend: legend({ icon: "circle", itemWidth: 8, itemHeight: 8, itemGap: 18 }),
         tooltip: {
           trigger: "item",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
           textStyle: { color: C.ink, fontSize: 11 }, extraCssText: "border-radius:0;box-shadow:none;",
           formatter: function (p) { return `${p.seriesName}<br/>PC1 ${p.value[0]} · PC2 ${p.value[1]}`; }
         },
-        xAxis: valueAxis({ name: "PC1", scale: true, nameTextStyle: { color: C.muted, fontSize: 8, fontFamily: MONO } }),
-        yAxis: valueAxis({ name: "PC2", scale: true, nameTextStyle: { color: C.muted, fontSize: 8, fontFamily: MONO } }),
+        xAxis: valueAxis({ name: "第一主成分 PC1", nameLocation: "middle", nameGap: 30, scale: true }),
+        yAxis: valueAxis({ name: "第二主成分 PC2", nameLocation: "middle", nameGap: 44, nameRotate: 90, scale: true }),
         series: clusters.map(function (c, i) {
           return {
             name: c.name,
             type: "scatter",
             data: groups[i],
-            symbolSize: 5,
-            itemStyle: { color: c.color, opacity: 0.72 },
+            symbolSize: 6,
+            itemStyle: { color: c.color, opacity: 0.75 },
             emphasis: { itemStyle: { opacity: 1, borderColor: C.ink, borderWidth: 1 } }
           };
         })
@@ -431,27 +623,32 @@
       const names = result.clusters.map(function (c) { return c.name; });
       const values = result.clusters.map(function (c) { return c.n; });
       return init(el, base({
-        grid: { left: 40, right: 22, top: 26, bottom: 56, containLabel: true },
+        grid: { left: 56, right: 26, top: 28, bottom: 50, containLabel: true },
         tooltip: {
           trigger: "axis",
           backgroundColor: C.surface, borderColor: C.ink, borderWidth: 1,
           textStyle: { color: C.ink, fontSize: 11 }, extraCssText: "border-radius:0;box-shadow:none;",
-          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(53,71,184,.06)" } }
+          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(53,71,184,.06)" } },
+          formatter: function (p) { return `${p[0].name}<br/>样本数 ${p[0].value}`; }
         },
         xAxis: categoryAxis(names, {
+          name: "聚类",
+          nameLocation: "middle",
+          nameGap: 28,
           axisLabel: {
-            color: C.muted, fontSize: 8.5, fontFamily: FONT, interval: 0, width: 74, overflow: "break", lineHeight: 12
+            color: C.ink, fontSize: 9.5, fontFamily: FONT, interval: 0, width: 78, overflow: "break", lineHeight: 13
           }
         }),
-        yAxis: valueAxis({ splitLine: { show: true } }),
+        yAxis: valueAxis({ name: "样本数", nameLocation: "end", nameGap: 12 }),
         series: [{
+          name: "样本数",
           type: "bar",
           data: values,
-          barWidth: "42%",
+          barWidth: "36%",
           itemStyle: {
             color: function (params) { return result.clusters[params.dataIndex].color; }
           },
-          label: { show: true, position: "top", color: C.muted, fontSize: 8, fontFamily: MONO }
+          label: { show: true, position: "top", color: C.ink, fontSize: 9.5, fontFamily: MONO }
         }]
       }));
     },
