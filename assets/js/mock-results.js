@@ -132,7 +132,7 @@
         }
       ],
       charts: [
-        { id: "ttest-box", kind: "boxplot", title: "客单价分布 / 分组箱线图", caption: "箱体表示四分位距 IQR，须线延伸至 1.5 × IQR，离群点未展示。", height: "lg" }
+        { id: "ttest-box", kind: "boxplot", title: "客单价分布 / 分组箱线图", caption: "箱体表示四分位距 IQR，须线延伸至 1.5 × IQR；散点为离群观测（演示生成），菱形为组均值。", height: "lg" }
       ],
       interpretation: {
         summary: "线上商城与线下门店的客单价均值差异具有统计显著性（p < 0.001），线上渠道平均高出约 191.4 元。",
