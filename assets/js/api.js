@@ -18,9 +18,12 @@
   })();
   const requestedMode = query.get("api") || storedMode || "mock";
 
+  const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+  const defaultBase = isLocalHost ? "http://127.0.0.1:8000/api" : "/api";
+
   const API_CONFIG = {
     mode: requestedMode === "live" ? "live" : "mock", // mock | live
-    baseUrl: (query.get("apiBase") || storedBase || "http://127.0.0.1:8000/api").replace(/\/+$/, ""),
+    baseUrl: (query.get("apiBase") || storedBase || defaultBase).replace(/\/+$/, ""),
     timeout: 180000
   };
 
