@@ -21,7 +21,7 @@
   const API_CONFIG = {
     mode: requestedMode === "live" ? "live" : "mock", // mock | live
     baseUrl: (query.get("apiBase") || storedBase || "http://127.0.0.1:8000/api").replace(/\/+$/, ""),
-    timeout: 60000
+    timeout: 180000
   };
 
   const ENDPOINTS = {

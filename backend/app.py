@@ -33,6 +33,7 @@ LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1").rstrip("
 LLM_API_KEY = os.getenv("LLM_API_KEY", "").strip()
 LLM_MODEL = os.getenv("LLM_MODEL", "deepseek-chat").strip()
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "60"))
+LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "700"))
 LLM_MOCK = os.getenv("LLM_MOCK", "0").strip() == "1"
 LLM_JSON_MODE = os.getenv("LLM_JSON_MODE", "1").strip() == "1"
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
@@ -236,7 +237,8 @@ async def call_llm(messages: List[Dict[str, str]]) -> str:
     payload: Dict[str, Any] = {
         "model": LLM_MODEL,
         "messages": messages,
-        "temperature": 0.3,
+        "temperature": 0.2,
+        "max_tokens": LLM_MAX_TOKENS,
     }
     if LLM_JSON_MODE:
         payload["response_format"] = {"type": "json_object"}
