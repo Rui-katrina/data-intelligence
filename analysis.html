@@ -6,9 +6,9 @@
   <meta name="description" content="分析工作室 — T 检验、卡方检验、解释性回归、预测性回归、分类与聚类六项核心分析方法。">
   <title>Analysis Studio / 分析工作室 — DATA / INTELLIGENCE</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/fonts.css?v=20261209d">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261209d">
+  <link rel="stylesheet" href="assets/css/pages.css?v=20261209d">
 </head>
 <body data-page="analysis">
   <div id="app-header"></div>
@@ -32,7 +32,7 @@
           <div class="page-meta">
             <div class="page-meta-row"><span>METHODS</span><b>06 / 核心方法</b></div>
             <div class="page-meta-row"><span>ENGINE</span><b>SCIPY · STATSMODELS · SKLEARN</b></div>
-            <div class="page-meta-row"><span>API MODE</span><b>MOCK / DEMO OUTPUT</b></div>
+            <div class="page-meta-row"><span>API MODE</span><b id="api-mode-label">MOCK / DEMO OUTPUT</b></div>
             <div class="page-meta-row"><span>DATASETS</span><b id="meta-datasets">04</b></div>
           </div>
         </div>
@@ -97,7 +97,7 @@
             </div>
             <div class="config-body" id="config-body"></div>
             <div class="config-foot">
-              <div class="hint"><span class="status-dot status-dot--red"></span>DEMO MODE — 结果用于界面演示，非真实计算</div>
+              <div class="hint" id="mode-hint"><span class="status-dot status-dot--red"></span>DEMO MODE — 结果用于界面演示，非真实计算</div>
               <button class="btn btn-block btn-solid" type="button" id="run-analysis">RUN ANALYSIS <span class="arw">→</span></button>
             </div>
           </aside>
@@ -150,11 +150,11 @@
                   <span class="ps-state">PENDING</span>
                 </div>
                 <div class="bar-track"><i id="run-bar"></i></div>
-                <p class="table-note mt-16">演示模式：步骤动画用于展示工作流，结果由前端示例数据提供。</p>
+                <p class="table-note mt-16" id="progress-note">演示模式：步骤动画用于展示工作流，结果由前端示例数据提供。</p>
               </div>
 
               <div class="result-inline" id="result-inline">
-                <div class="demo-banner">
+                <div class="demo-banner" id="result-banner">
                   <strong>DEMO</strong>
                   <span>以下指标为界面演示数据，不代表真实统计计算结果。接入 FastAPI 后，将由 /api/analysis/* 返回真实结果。</span>
                 </div>
@@ -166,7 +166,7 @@
                 <div class="result-chart">
                   <div class="chart-panel-head">
                     <span id="result-chart-title">RESULT FIGURE</span>
-                    <span>DEMO OUTPUT</span>
+                    <span id="chart-output-label">DEMO OUTPUT</span>
                   </div>
                   <div class="chart" id="result-chart"></div>
                 </div>
@@ -187,11 +187,11 @@
   <div id="app-footer"></div>
 
   <script src="assets/vendor/echarts.min.js"></script>
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/mock-results.js"></script>
-  <script src="assets/js/api.js"></script>
-  <script src="assets/js/charts.js"></script>
-  <script src="assets/js/app.js" defer></script>
-  <script src="assets/js/page-analysis.js" defer></script>
+  <script src="assets/js/data.js?v=20261209d"></script>
+  <script src="assets/js/mock-results.js?v=20261209d"></script>
+  <script src="assets/js/api.js?v=20261209d"></script>
+  <script src="assets/js/charts.js?v=20261209d"></script>
+  <script src="assets/js/app.js?v=20261209d" defer></script>
+  <script src="assets/js/page-analysis.js?v=20261209d" defer></script>
 </body>
 </html>
