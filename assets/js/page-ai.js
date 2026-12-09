@@ -288,11 +288,13 @@
     });
 
     md += "## 数据与合规说明\n\n";
-    md += "- 演示结果仅用于界面验证，不构成真实统计结论。\n";
+    md += liveMode
+      ? "- 报告内容由 AI 模型基于后端上下文生成；统计结论请以结果中心为准。\n"
+      : "- 演示结果仅用于界面验证，不构成真实统计结论。\n";
     md += "- 相关系不等于因果；模型指标需结合业务与样本外验证。\n";
 
     D.download(`DI_AI_Report_${stamp}.md`, md, "text/markdown;charset=utf-8");
-    U.toast("报告已生成并下载（Markdown，演示内容）。", "success");
+    U.toast(liveMode ? "报告已生成并下载（Markdown）。" : "报告已生成并下载（Markdown，演示内容）。", "success");
   }
 
   /* ---------------- 事件 ---------------- */

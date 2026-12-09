@@ -88,7 +88,7 @@
       const statusText = t.status === "COMPLETED" ? "COMPLETED" :
         t.status === "RUNNING" ? "RUNNING" : (t.status || "PENDING");
       return `
-        <a class="task-row" href="results.html?task=${encodeURIComponent(t.type || "ttest")}">
+        <a class="task-row" href="results.html?task=${encodeURIComponent(t.id || t.type || "ttest")}">
           <span class="t-idx">${String(i + 1).padStart(2, "0")}</span>
           <span>
             <span class="task-name">${D.escapeHtml(t.name)}</span>

@@ -12,12 +12,14 @@
   const el = {
     select: document.getElementById("result-select"),
     demoTag: document.getElementById("demo-tag"),
+    demoBanner: document.getElementById("demo-banner"),
     title: document.getElementById("report-title"),
     sub: document.getElementById("report-sub"),
     meta: document.getElementById("report-meta"),
     metrics: document.getElementById("metric-band"),
     charts: document.getElementById("chart-grid"),
     figureNote: document.getElementById("figure-note"),
+    tableNoteLabel: document.getElementById("table-note-label"),
     tables: document.getElementById("table-stack"),
     readout: document.getElementById("ai-readout"),
     methodRows: document.getElementById("method-rows"),
@@ -60,7 +62,9 @@
 
   function renderReport(task) {
     currentTask = task;
-    const result = JSON.parse(JSON.stringify(DI.mockResults.get(task.type)));
+    const stored = Store.getResult(task.id);
+    const live = !!stored;
+    const result = JSON.parse(JSON.stringify(stored || DI.mockResults.get(task.type)));
     result.taskId = task.id;
     result.datasetName = task.datasetName || result.datasetName;
     result.datasetId = task.datasetId || result.datasetId;
@@ -70,7 +74,14 @@
     el.select.value = task.id;
     el.title.textContent = result.title;
     el.sub.textContent = result.subtitle;
-    el.demoTag.textContent = "DEMO · " + result.typeName;
+    el.demoTag.textContent = (live ? "LIVE · " : "DEMO · ") + result.typeName;
+
+    if (el.demoBanner) {
+      el.demoBanner.classList.toggle("demo-banner--live", live);
+      el.demoBanner.innerHTML = live
+        ? '<strong>LIVE</strong><span>本报告由 FastAPI 后端基于当前数据集实时计算生成，数值为真实统计结果。</span>'
+        : '<strong>DEMO</strong><span>本页当前为界面演示数据。在分析工作室以 live 模式运行分析后，此处将显示真实结果。</span>';
+    }
 
     el.meta.innerHTML = [
       ["TASK ID", task.id],
@@ -78,7 +89,7 @@
       ["METHOD", result.method],
       ["VARIABLES", result.variables],
       ["COMPLETED", result.completedAt],
-      ["STATUS", "COMPLETED / DEMO"]
+      ["STATUS", live ? "COMPLETED / LIVE" : "COMPLETED / DEMO"]
     ].map(function (row) {
       return `<div class="rm-row"><span>${D.escapeHtml(row[0])}</span><b>${D.escapeHtml(row[1])}</b></div>`;
     }).join("");
@@ -93,7 +104,10 @@
       `;
     }).join("");
 
-    el.figureNote.textContent = result.charts.length + " FIGURE" + (result.charts.length > 1 ? "S" : "") + " · DEMO OUTPUT";
+    el.figureNote.textContent = result.charts.length + " FIGURE" + (result.charts.length > 1 ? "S" : "") + (live ? " · LIVE OUTPUT" : " · DEMO OUTPUT");
+    if (el.tableNoteLabel) {
+      el.tableNoteLabel.textContent = live ? "NUMERIC VALUES FROM FASTAPI" : "NUMERIC VALUES ARE DEMO";
+    }
 
     el.charts.innerHTML = result.charts.map(function (chart, i) {
       const size = chart.height === "sm" ? "chart--sm" : chart.height === "lg" ? "chart--lg" : "";
@@ -238,7 +252,7 @@
   function exportJSON() {
     if (!currentTask || !currentResult) return;
     const payload = {
-      demo: true,
+      demo: !Store.getResult(currentTask.id),
       exportedAt: new Date().toISOString(),
       task: currentTask,
       result: currentResult
@@ -263,7 +277,9 @@
     const r = currentResult;
     let md = `# ${r.title}\n\n`;
     md += `- 任务：${currentTask.id}\n- 数据集：${r.datasetName}\n- 方法：${r.method}\n- 变量：${r.variables}\n- 时间：${r.completedAt}\n\n`;
-    md += "> 演示数据，非真实统计计算结果。\n\n";
+    md += Store.getResult(currentTask.id)
+      ? "> 本报告由 FastAPI 后端基于真实数据计算生成。\n\n"
+      : "> 演示数据，非真实统计计算结果。\n\n";
     md += "## 核心指标\n\n| 指标 | 数值 | 说明 |\n| --- | --- | --- |\n";
     r.metrics.forEach(function (m) { md += `| ${m.label} | ${m.value} | ${m.note} |\n`; });
     md += "\n## AI 解读\n\n" + r.interpretation.summary + "\n\n";

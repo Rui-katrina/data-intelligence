@@ -8,6 +8,19 @@
   const D = window.DI.data;
   const U = window.DI.ui;
   const Store = D.Store;
+  const API = window.DI.api;
+
+  function isLive() {
+    return !!(API && API.config.mode === "live");
+  }
+
+  function cleanPayload(extra) {
+    return Object.assign({
+      datasetId: currentId,
+      columns: current.columns,
+      rows: current.rows
+    }, extra || {});
+  }
 
   const el = {
     dataset: document.getElementById("clean-dataset"),
@@ -239,7 +252,7 @@
     missingImpactPreview();
   }
 
-  function applyMissing() {
+  async function applyMissing() {
     const field = el.missingField.value;
     const strategy = el.missingStrategy.value;
     if (!field) return;
@@ -256,16 +269,28 @@
     const before = { rows: current.rows.length, cols: current.columns.length };
     let param = "";
 
-    if (strategy === "drop-rows") {
-      const removed = D.Clean.dropMissingRows(current, field);
-      param = `${field} · 删除 ${removed} 行`;
-    } else if (strategy === "drop-column") {
-      D.Clean.dropColumn(current, field);
-      param = `${field} · 删除字段`;
-    } else {
-      D.Clean.fillMissing(current, field, strategy, el.missingValue.value);
-      const fill = current.rows.length ? current.rows.filter(function (r) { return !D.isBlank(r[field]); })[0][field] : "";
-      param = `${field} · ${strategy.toUpperCase()}${strategy === "custom" ? " = " + el.missingValue.value : ""}（${D.fmtNum(f.missing)} 个）`;
+    try {
+      if (isLive()) {
+        const res = await API.cleaning.missing(cleanPayload({ field: field, strategy: strategy, value: el.missingValue.value }));
+        const data = res.data;
+        current.columns = data.columns;
+        current.rows = data.rows;
+        if (strategy === "drop-rows") param = `${field} · 删除 ${(data.stats || {}).removed || 0} 行`;
+        else if (strategy === "drop-column") param = `${field} · 删除字段`;
+        else param = `${field} · ${strategy.toUpperCase()}${strategy === "custom" ? " = " + el.missingValue.value : ""}（${D.fmtNum(f.missing)} 个）`;
+      } else if (strategy === "drop-rows") {
+        const removed = D.Clean.dropMissingRows(current, field);
+        param = `${field} · 删除 ${removed} 行`;
+      } else if (strategy === "drop-column") {
+        D.Clean.dropColumn(current, field);
+        param = `${field} · 删除字段`;
+      } else {
+        D.Clean.fillMissing(current, field, strategy, el.missingValue.value);
+        param = `${field} · ${strategy.toUpperCase()}${strategy === "custom" ? " = " + el.missingValue.value : ""}（${D.fmtNum(f.missing)} 个）`;
+      }
+    } catch (err) {
+      U.toast(err.message || "缺失值处理失败。", "error");
+      return;
     }
 
     commit({
@@ -352,28 +377,41 @@
     renderDuplicateState();
   }
 
-  function applyDuplicates() {
+  async function applyDuplicates() {
     const dup = duplicatesBy(dupFields);
     if (!dup.length) {
       U.toast("没有可删除的重复记录。", "error");
       return;
     }
     const before = { rows: current.rows.length, cols: current.columns.length };
-    const seen = new Set();
-    current.rows = current.rows.filter(function (row) {
-      const key = dupFields.map(function (f) { return String(row[f]); }).join("\u0001");
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    D.recalcColumns(current);
+    let removed = dup.length;
+    try {
+      if (isLive()) {
+        const res = await API.cleaning.duplicates(cleanPayload({ fields: dupFields }));
+        current.columns = res.data.columns;
+        current.rows = res.data.rows;
+        removed = (res.data.stats || {}).removed || 0;
+      } else {
+        const seen = new Set();
+        current.rows = current.rows.filter(function (row) {
+          const key = dupFields.map(function (f) { return String(row[f]); }).join("\u0001");
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        D.recalcColumns(current);
+      }
+    } catch (err) {
+      U.toast(err.message || "重复值处理失败。", "error");
+      return;
+    }
     commit({
       op: "删除重复记录",
       param: dupFields.length === current.columns.length ? "全部字段匹配" : "匹配字段：" + dupFields.join("、"),
       before: before,
       after: { rows: current.rows.length, cols: current.columns.length }
     });
-    U.toast(`已删除 ${dup.length} 条重复记录。`, "success");
+    U.toast(`已删除 ${removed} 条重复记录。`, "success");
   }
 
   /* ---------------- 异常值 ---------------- */
@@ -392,7 +430,7 @@
     el.keep.classList.add("is-disabled");
   }
 
-  function detectOutliers() {
+  async function detectOutliers() {
     const field = el.outlierField.value;
     if (!field) {
       U.toast("当前数据集没有可用的数值字段。", "error");
@@ -400,7 +438,19 @@
     }
     const method = outlierState.method;
     const threshold = Number(el.outlierThreshold.value) || 3;
-    const res = method === "iqr" ? D.Clean.outliersIQR(current, field) : D.Clean.outliersZ(current, field, threshold);
+    let res;
+    try {
+      if (isLive()) {
+        res = (await API.cleaning.outliers(cleanPayload({
+          action: "detect", field: field, method: method, threshold: threshold
+        }))).data;
+      } else {
+        res = method === "iqr" ? D.Clean.outliersIQR(current, field) : D.Clean.outliersZ(current, field, threshold);
+      }
+    } catch (err) {
+      U.toast(err.message || "异常值检测失败。", "error");
+      return;
+    }
     const values = current.rows.map(function (r) { return D.toNumber(r[field]); }).filter(function (n) { return n !== null; });
     outlierState = {
       detected: true,
@@ -431,13 +481,28 @@
     U.toast(`检测完成：${res.count} 个异常值。`, res.count ? "success" : "error");
   }
 
-  function removeOutliers() {
+  async function removeOutliers() {
     if (!outlierState.detected || !outlierState.indices.length) {
       U.toast("请先执行异常值检测。", "error");
       return;
     }
     const before = { rows: current.rows.length, cols: current.columns.length };
-    const removed = D.Clean.removeOutliers(current, outlierState.indices);
+    let removed = outlierState.indices.length;
+    try {
+      if (isLive()) {
+        const res = await API.cleaning.outliers(cleanPayload({
+          action: "remove", indices: outlierState.indices
+        }));
+        current.columns = res.data.columns;
+        current.rows = res.data.rows;
+        removed = (res.data.stats || {}).removed || 0;
+      } else {
+        removed = D.Clean.removeOutliers(current, outlierState.indices);
+      }
+    } catch (err) {
+      U.toast(err.message || "异常值删除失败。", "error");
+      return;
+    }
     commit({
       op: "删除异常值",
       param: `${outlierState.field} · ${outlierState.method === "iqr" ? "IQR" : "Z-SCORE"} · ${removed} 行`,
@@ -474,7 +539,7 @@
       const typeSelect = row.querySelector("[data-op-type]");
       const nameInput = row.querySelector("[data-op-name]");
 
-      row.querySelector("[data-op-save]").addEventListener("click", function () {
+      row.querySelector("[data-op-save]").addEventListener("click", async function () {
         const newName = String(nameInput.value || "").trim();
         const newType = typeSelect.value;
         const col = current.columns.filter(function (c) { return c.name === original; })[0];
@@ -493,14 +558,23 @@
         }
         const before = { rows: current.rows.length, cols: current.columns.length };
         const ops = [];
-        if (newName !== original) {
-          D.Clean.renameColumn(current, original, newName);
-          ops.push("重命名 " + original + " → " + newName);
+        try {
+          if (isLive()) {
+            const res = await API.cleaning.columns(cleanPayload({
+              action: "update", from: original, to: newName, type: newType
+            }));
+            current.columns = res.data.columns;
+            current.rows = res.data.rows;
+          } else {
+            if (newName !== original) D.Clean.renameColumn(current, original, newName);
+            if (newType !== col.type) D.Clean.convertType(current, newName, newType);
+          }
+        } catch (err) {
+          U.toast(err.message || "字段处理失败。", "error");
+          return;
         }
-        if (newType !== col.type) {
-          D.Clean.convertType(current, newName, newType);
-          ops.push("类型 " + col.type + " → " + newType);
-        }
+        if (newName !== original) ops.push("重命名 " + original + " → " + newName);
+        if (newType !== col.type) ops.push("类型 " + col.type + " → " + newType);
         commit({
           op: "字段处理",
           param: ops.join("；"),
@@ -510,14 +584,25 @@
         U.toast("字段处理完成，已生成新的数据版本。", "success");
       });
 
-      row.querySelector("[data-op-delete]").addEventListener("click", function () {
+      row.querySelector("[data-op-delete]").addEventListener("click", async function () {
         if (current.columns.length <= 1) {
           U.toast("至少需要保留一个字段。", "error");
           return;
         }
         if (!window.confirm(`删除字段「${original}」？该操作会生成新的数据版本。`)) return;
         const before = { rows: current.rows.length, cols: current.columns.length };
-        D.Clean.dropColumn(current, original);
+        try {
+          if (isLive()) {
+            const res = await API.cleaning.columns(cleanPayload({ action: "drop", from: original }));
+            current.columns = res.data.columns;
+            current.rows = res.data.rows;
+          } else {
+            D.Clean.dropColumn(current, original);
+          }
+        } catch (err) {
+          U.toast(err.message || "删除字段失败。", "error");
+          return;
+        }
         commit({
           op: "删除字段",
           param: original,
