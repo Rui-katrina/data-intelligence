@@ -70,6 +70,11 @@ http://127.0.0.1:5173/index.html
 ├── reset.html             # 本地数据重置工具（?reset=1 同样可用）
 ├── PRD.md                 # 产品需求文档
 ├── LICENSE
+├── backend/               # 最小 FastAPI AI 代理（不参与 GitHub Pages 静态托管）
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── .env.example
 └── assets/
     ├── css/
     │   ├── fonts.css      # 内嵌 Base64 字体，无需外部字体文件
@@ -107,8 +112,14 @@ http://127.0.0.1:5173/index.html
 const API_CONFIG = {
   mode: "mock",                          // 改为 "live"
   baseUrl: "http://127.0.0.1:8000/api",
-  timeout: 30000
+  timeout: 60000
 };
+```
+
+也可以在 URL 上临时覆盖：
+
+```
+ai.html?api=live&apiBase=http://127.0.0.1:8000/api
 ```
 
 已预留的端点：
@@ -165,7 +176,52 @@ const API_CONFIG = {
 
 ---
 
-## 6. 设计规范
+## 6. 真实 AI 代理（backend/）
+
+`backend/` 提供一个最小 FastAPI 代理，模型密钥只保存在服务端。当前实现：
+
+- `POST /api/ai/chat`：接收问题与数据集上下文，调用 OpenAI 兼容模型，返回前端现有的结构化答案
+- `GET /api/health`：检查服务状态与密钥是否配置
+- CORS 白名单、每分钟请求限制、问题长度限制
+- 默认适配 DeepSeek，也兼容其他 OpenAI 兼容接口
+
+### 本地启动
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+# 编辑 .env：填入 LLM_API_KEY，并把 LLM_MOCK 改为 0
+uvicorn app:app --reload --port 8000
+```
+
+先用 mock 验证连通性时，保持 `LLM_MOCK=1`，不需要密钥。
+
+### 前端切换
+
+临时验证：
+
+```
+ai.html?api=live&apiBase=http://127.0.0.1:8000/api
+```
+
+正式部署时把 `assets/js/api.js` 中的 `mode` 改为 `live`，`baseUrl` 改为你的后端地址，再重新推送。
+
+### 部署
+
+后端不能运行在 GitHub Pages 上。可部署到 Render / Railway / Fly.io / 云服务器，并配置相同的环境变量；把实际域名加入 `ALLOWED_ORIGINS`。
+
+### 安全边界
+
+- `LLM_API_KEY` 只放后端 `.env` 或平台环境变量，绝不能写进前端
+- LIVE 模式会把问题、字段结构和最近 5 行样本发送给后端与模型提供方
+- 公开代理建议再加登录鉴权或网关限流；当前仅提供基础内存限流
+
+---
+
+## 7. 设计规范
 
 - 背景 `#F4F1E9` · 主文字 `#171717` · 次级文字 `#77736C`
 - 主强调 `#3547B8` · 辅助强调 `#E94B35` · 边框 `#D8D4CA` · 内容面 `#FAF9F5`
@@ -174,15 +230,16 @@ const API_CONFIG = {
 
 ---
 
-## 7. 技术栈
+## 8. 技术栈
 
 - HTML5 / CSS3 / 原生 JavaScript（ES2017+）
 - ECharts 5.5.1（本地）
 - SheetJS（仅 XLSX/XLS 解析时按需从 CDN 加载）
-- 无构建步骤，可直接部署到 GitHub Pages、Netlify 或任意静态服务器
+- FastAPI + httpx（可选 AI 代理）
+- 前端无构建步骤，可直接部署到 GitHub Pages；后端单独部署
 
 ---
 
-## 8. 许可证
+## 9. 许可证
 
 [MIT](LICENSE) © 2026 Rui-katrina

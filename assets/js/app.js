@@ -119,7 +119,7 @@
             <div class="footer-col">
               <h4>SYSTEM</h4>
               <p>前端原型 · V1.0</p>
-              <p>API MODE · MOCK</p>
+              <p>API MODE · ${DI.api ? DI.api.config.mode.toUpperCase() : "MOCK"}</p>
               <p>FASTAPI READY</p>
             </div>
           </div>
@@ -153,14 +153,21 @@
         <div class="dialog-body">
           <div class="between" style="padding-bottom:12px;border-bottom:1px solid var(--line);">
             <span class="field-label">API MODE</span>
-            <span class="tag tag--blue">MOCK / 前端演示</span>
+            ${DI.api && DI.api.config.mode === "live"
+              ? '<span class="tag tag--blue">LIVE / 真实模型</span>'
+              : '<span class="tag tag--blue">MOCK / 前端演示</span>'}
           </div>
           <div class="between" style="padding:12px 0;border-bottom:1px solid var(--line);">
             <span class="field-label">API BASE URL</span>
             <span class="mono" style="font-size:10px;">${DI.api ? DI.api.config.baseUrl : "http://127.0.0.1:8000/api"}</span>
           </div>
           <p class="body-s mt-16">
-            结果标记为 DEMO；接入 FastAPI 后返回真实计算结果。
+            ${DI.api && DI.api.config.mode === "live"
+              ? "LIVE 模式：问题、字段结构与最近 5 行样本会发送到后端模型。"
+              : "结果标记为 DEMO；接入 FastAPI 后返回真实计算结果。"}
+          </p>
+          <p class="table-note mt-8">
+            切换 LIVE：在 URL 加 <span class="mono">?api=live&amp;apiBase=https://your-backend/api</span>
           </p>
           <label class="checkline mt-16">
             <input type="checkbox" id="opt-reduce-motion">

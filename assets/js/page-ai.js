@@ -48,6 +48,12 @@
     return `${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
+  function readyStatus() {
+    return window.DI.api && window.DI.api.config.mode === "live"
+      ? "LIVE · MODEL CONNECTED"
+      : "ONLINE · CONTEXT READY";
+  }
+
   function snapshotContext() {
     const ds = Store.get(datasetId);
     if (!ds) return null;
@@ -74,7 +80,7 @@
     el.schema.innerHTML = profile.fields.map(function (f) {
       return `<div class="ctx-field"><span>${D.escapeHtml(f.name)}</span><em>${U.typeLabel(f.type)} · ${f.missing ? f.missing + " NULL" : "OK"}</em></div>`;
     }).join("");
-    el.status.textContent = "ONLINE · CONTEXT READY";
+    el.status.textContent = readyStatus();
   }
 
   function scrollBottom() {
@@ -126,9 +132,11 @@
   function appendAnswer(ans, ctx) {
     const wrap = document.createElement("div");
     wrap.className = "msg-ai";
-    const demoTag = ans.demo
-      ? '<span class="tag tag--red">DEMO OUTPUT</span>'
-      : '<span class="tag tag--blue">COMPUTED FROM DATA</span>';
+    const demoTag = ans.source === "ai"
+      ? '<span class="tag tag--blue">AI GENERATED</span>'
+      : ans.demo
+        ? '<span class="tag tag--red">DEMO OUTPUT</span>'
+        : '<span class="tag tag--blue">COMPUTED FROM DATA</span>';
     const chartId = "ai-chart-" + (chartSeq += 1);
     const followups = (ans.followups || []).map(function (f) {
       return `<button type="button" class="chip" data-followup="${D.escapeHtml(f)}">${D.escapeHtml(f)}</button>`;
@@ -210,7 +218,7 @@
       thinking.stop();
       appendAnswer(res.data, ctx);
       turns.push({ question: question, answer: res.data, context: ctx, time: timeNow() });
-      el.status.textContent = "ONLINE · CONTEXT READY";
+      el.status.textContent = readyStatus();
     } catch (err) {
       thinking.stop();
       const node = document.createElement("div");
@@ -231,7 +239,7 @@
     turns = [];
     el.transcript.innerHTML = WELCOME;
     bindWelcome();
-    el.status.textContent = "ONLINE · CONTEXT READY";
+    el.status.textContent = readyStatus();
     el.input.value = "";
     el.input.style.height = "auto";
     U.toast("已开始新的对话。", "success");
@@ -258,7 +266,9 @@
     md += `- 数据集：${ctx ? ctx.name : "—"}\n`;
     md += `- 数据规模：${ctx ? D.fmtNum(ctx.rows) + " 行 × " + ctx.columns + " 列" : "—"}\n`;
     md += `- 对话轮次：${turns.length}\n\n`;
-    md += "> 说明：本报告由前端演示模式生成，模型相关指标为演示数据；描述性统计由浏览器实时计算。\n\n";
+    md += DI.api && DI.api.config.mode === "live"
+      ? "> 说明：AI 回答由后端模型生成；统计结论请以结果中心为准。\n\n"
+      : "> 说明：本报告由前端演示模式生成，模型相关指标为演示数据；描述性统计由浏览器实时计算。\n\n";
 
     turns.forEach(function (item, i) {
       md += `## ${String(i + 1).padStart(2, "0")} · ${item.question}\n\n`;
@@ -318,6 +328,14 @@
   });
 
   /* ---------------- 初始化 ---------------- */
+
+  const liveMode = !!(window.DI.api && window.DI.api.config.mode === "live");
+  const liveNote = document.getElementById("ai-live-note");
+  if (liveNote) liveNote.hidden = !liveMode;
+  const modeLabel = document.getElementById("meta-ai-mode");
+  if (modeLabel) modeLabel.textContent = liveMode ? "LIVE / SERVER PROXY" : "DEMO / LABELED";
+  const engineLabel = document.getElementById("ai-engine-label");
+  if (engineLabel) engineLabel.textContent = liveMode ? "LIVE ENGINE · SERVER PROXY" : "DEMO ENGINE · RESULTS ARE LABELED";
 
   const list = Store.list();
   if (!list.length) {

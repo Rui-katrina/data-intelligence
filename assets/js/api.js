@@ -9,10 +9,19 @@
 
   const DI = global.DI || (global.DI = {});
 
+  const query = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+  const storedMode = (function () {
+    try { return localStorage.getItem("di.apiMode"); } catch (e) { return null; }
+  })();
+  const storedBase = (function () {
+    try { return localStorage.getItem("di.apiBase"); } catch (e) { return null; }
+  })();
+  const requestedMode = query.get("api") || storedMode || "mock";
+
   const API_CONFIG = {
-    mode: "mock", // mock | live
-    baseUrl: "http://127.0.0.1:8000/api",
-    timeout: 30000
+    mode: requestedMode === "live" ? "live" : "mock", // mock | live
+    baseUrl: (query.get("apiBase") || storedBase || "http://127.0.0.1:8000/api").replace(/\/+$/, ""),
+    timeout: 60000
   };
 
   const ENDPOINTS = {
@@ -260,6 +269,34 @@
 
   const ai = {
     async chat(question, datasetId) {
+      if (API_CONFIG.mode === "live") {
+        const dataset = datasetId ? DI.data.Store.get(datasetId) : null;
+        const profile = dataset ? DI.data.profile(dataset) : null;
+        const payload = {
+          question: question,
+          dataset: dataset ? {
+            id: dataset.id,
+            name: dataset.name,
+            rows: dataset.rows.length,
+            columns: dataset.columns.length,
+            fields: (profile ? profile.fields : []).slice(0, 60).map(function (field) {
+              return {
+                name: field.name,
+                type: field.type,
+                missing: field.missing,
+                missingRate: field.missingRate
+              };
+            }),
+            sample: dataset.rows.slice(0, 5)
+          } : null
+        };
+        const res = await request(ENDPOINTS.aiChat, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        return ok(res.data, res.message);
+      }
+
       await delay(700);
       const answer = buildAnswer(question, datasetId);
       return ok(answer);

@@ -32,7 +32,7 @@
           <div class="page-meta">
             <div class="page-meta-row"><span>CONTEXT</span><b id="meta-context">retail_sales_2024.csv</b></div>
             <div class="page-meta-row"><span>ENGINE</span><b>STATS → EXPLANATION</b></div>
-            <div class="page-meta-row"><span>AI MODE</span><b>DEMO / LABELED</b></div>
+            <div class="page-meta-row"><span>AI MODE</span><b id="meta-ai-mode">DEMO / LABELED</b></div>
             <div class="page-meta-row"><span>GUARDRAIL</span><b>NO FABRICATION</b></div>
           </div>
         </div>
@@ -71,6 +71,9 @@
               <p class="table-note" style="line-height:1.8;">
                 涉及模型的数字标记为 DEMO；描述性统计实时计算。
               </p>
+              <p class="table-note" id="ai-live-note" style="line-height:1.8;margin-top:10px;" hidden>
+                LIVE 模式会将问题、字段结构与最近 5 行样本发送到后端模型。
+              </p>
             </div>
           </aside>
 
@@ -99,7 +102,7 @@
               </div>
               <div class="ai-composer-foot">
                 <span>ENTER TO SEND · SHIFT + ENTER NEWLINE</span>
-                <span>DEMO ENGINE · RESULTS ARE LABELED</span>
+                <span id="ai-engine-label">DEMO ENGINE · RESULTS ARE LABELED</span>
               </div>
             </div>
           </section>

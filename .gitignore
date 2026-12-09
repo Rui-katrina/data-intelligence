@@ -16,3 +16,9 @@ assets/fonts/
 # Dependencies / build output
 node_modules/
 dist/
+
+# Backend secrets and local environment
+backend/.env
+backend/.venv/
+__pycache__/
+*.py[cod]
