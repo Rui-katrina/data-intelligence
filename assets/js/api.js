@@ -21,7 +21,10 @@
 
   const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
   const defaultBase = isLocalHost ? "http://127.0.0.1:8000/api" : "/api";
-  const requestedMode = queryMode || storedMode || "mock";
+  // 部署在自有服务器时默认连接真实后端；GitHub Pages 与本地文件仍保持演示模式
+  const isStaticDemo = /\.github\.io$/i.test(window.location.hostname) || location.protocol === "file:";
+  const defaultMode = isStaticDemo ? "mock" : "live";
+  const requestedMode = queryMode || storedMode || defaultMode;
   const requestedBase = (queryBase || storedBase || defaultBase).replace(/\/+$/, "");
 
   // 把 URL 上的模式与后端地址写入 localStorage，跨页面导航后继续保持 LIVE
@@ -396,7 +399,7 @@
         id: "RPT-" + Date.now().toString().slice(-6),
         title: "DATA / INTELLIGENCE 分析报告",
         createdAt: DI.data.nowLocal(),
-        sections: ["分析背景", "数据集概况", "数据质量", "分析方法", "核心结果", "结论与局限", "后续建议"],
+        sections: ["分析背景", "数据集概况", "数据质量", "分析方法", "核心结论", "局限与建议", "后续建议"],
         demo: true
       }, "报告草稿已生成（演示）");
     }
