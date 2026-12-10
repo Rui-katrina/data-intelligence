@@ -10,20 +10,33 @@
   const DI = global.DI || (global.DI = {});
 
   const query = typeof location !== "undefined" ? new URLSearchParams(location.search) : new URLSearchParams();
+  const queryMode = query.get("api");
+  const queryBase = query.get("apiBase");
   const storedMode = (function () {
     try { return localStorage.getItem("di.apiMode"); } catch (e) { return null; }
   })();
   const storedBase = (function () {
     try { return localStorage.getItem("di.apiBase"); } catch (e) { return null; }
   })();
-  const requestedMode = query.get("api") || storedMode || "mock";
 
   const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
   const defaultBase = isLocalHost ? "http://127.0.0.1:8000/api" : "/api";
+  const requestedMode = queryMode || storedMode || "mock";
+  const requestedBase = (queryBase || storedBase || defaultBase).replace(/\/+$/, "");
+
+  // 把 URL 上的模式与后端地址写入 localStorage，跨页面导航后继续保持 LIVE
+  try {
+    if (queryMode) {
+      localStorage.setItem("di.apiMode", requestedMode === "live" ? "live" : "mock");
+    }
+    if (queryBase) {
+      localStorage.setItem("di.apiBase", requestedBase);
+    }
+  } catch (e) {}
 
   const API_CONFIG = {
     mode: requestedMode === "live" ? "live" : "mock", // mock | live
-    baseUrl: (query.get("apiBase") || storedBase || defaultBase).replace(/\/+$/, ""),
+    baseUrl: requestedBase,
     timeout: 180000
   };
 
@@ -293,6 +306,50 @@
       if (API_CONFIG.mode === "live") {
         const dataset = datasetId ? DI.data.Store.get(datasetId) : null;
         const profile = dataset ? DI.data.profile(dataset) : null;
+        const distributions = {};
+        if (dataset) {
+          const typeMap = {};
+          (profile ? profile.fields : []).forEach(function (field) { typeMap[field.name] = field.type; });
+          dataset.columns.slice(0, 24).forEach(function (col) {
+            const type = col.type || typeMap[col.name];
+            const values = [];
+            for (let i = 0; i < dataset.rows.length; i += 1) {
+              const value = dataset.rows[i][col.name];
+              if (value !== null && value !== undefined && value !== "") values.push(value);
+            }
+            if (!values.length) return;
+            if (type === "number") {
+              const nums = values.map(Number).filter(function (n) { return isFinite(n); });
+              if (!nums.length) return;
+              nums.sort(function (a, b) { return a - b; });
+              const mid = Math.floor(nums.length / 2);
+              const sum = nums.reduce(function (a, b) { return a + b; }, 0);
+              distributions[col.name] = {
+                type: "number",
+                count: nums.length,
+                min: nums[0],
+                max: nums[nums.length - 1],
+                mean: Number((sum / nums.length).toFixed(2)),
+                median: nums.length % 2 ? nums[mid] : Number(((nums[mid - 1] + nums[mid]) / 2).toFixed(2))
+              };
+            } else {
+              const counts = {};
+              values.forEach(function (value) {
+                const key = String(value);
+                counts[key] = (counts[key] || 0) + 1;
+              });
+              const top = Object.keys(counts).map(function (key) {
+                return { value: key, count: counts[key] };
+              }).sort(function (a, b) { return b.count - a.count; }).slice(0, 8);
+              distributions[col.name] = {
+                type: "text",
+                count: values.length,
+                unique: Object.keys(counts).length,
+                top: top
+              };
+            }
+          });
+        }
         const payload = {
           question: question,
           dataset: dataset ? {
@@ -308,7 +365,8 @@
                 missingRate: field.missingRate
               };
             }),
-            sample: dataset.rows.slice(0, 5)
+            sample: dataset.rows.slice(0, 5),
+            distributions: distributions
           } : null
         };
         const res = await request(ENDPOINTS.aiChat, {

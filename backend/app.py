@@ -72,6 +72,7 @@ class DatasetContext(BaseModel):
     columns: int = 0
     fields: List[FieldInfo] = Field(default_factory=list)
     sample: List[Dict[str, Any]] = Field(default_factory=list)
+    distributions: Dict[str, Any] = Field(default_factory=dict)
 
 
 class ChatRequest(BaseModel):
@@ -89,10 +90,12 @@ class ChatRequest(BaseModel):
 
 SYSTEM_PROMPT = """你是 DATA / INTELLIGENCE 的数据分析助手。
 规则：
-1. 只使用用户提供的数据集结构、字段统计和样本行进行回答，不要编造数据。
+1. 只使用用户提供的数据集结构、字段统计、分布统计和样本行进行回答，不要编造数据。
 2. 不要编造 t 值、p 值、回归系数、R²、准确率、混淆矩阵等统计结果。用户要求这些时，说明需要到“分析工作室”运行对应方法，并给出下一步建议。
-3. 回答使用中文，采用报告式结构，简洁、专业、可执行。
-4. 只输出一个 JSON 对象，不要输出 Markdown 代码围栏或额外解释。
+3. 先直接回答用户提出的问题，再补充必要的背景或建议。不要每个问题都输出“数据集初步诊断”式的固定模板，title 要概括本次问题。
+4. 上下文的 distributions 是当前数据版本的字段分布统计（分类字段含取值计数，数值字段含均值/中位数/极值），可以直接用于回答计数、占比、均值等问题，并说明依据是当前数据版本。
+5. 回答使用中文，简洁、专业、可执行。
+6. 只输出一个 JSON 对象，不要输出 Markdown 代码围栏或额外解释。
 JSON 结构：
 {
   "title": "一句话标题",
@@ -138,6 +141,7 @@ def compact_dataset(dataset: Optional[DatasetContext]) -> Dict[str, Any]:
         "columns": dataset.columns,
         "fields": fields,
         "sample": sample,
+        "distributions": dict(list((dataset.distributions or {}).items())[:24]),
     }
 
 
@@ -332,12 +336,12 @@ class AnalysisRequest(BaseModel):
 
 
 @app.post("/api/analysis/{kind}")
-def analysis(kind: str, req: AnalysisRequest):
+async def analysis(kind: str, req: AnalysisRequest):
     result = run_analysis(kind, req.model_dump())
     return {"success": True, "message": "分析完成", "data": result}
 
 
 @app.post("/api/cleaning/{action}")
-def cleaning(action: str, req: Dict[str, Any]):
+async def cleaning(action: str, req: Dict[str, Any]):
     result = run_cleaning(action, req)
     return {"success": True, "message": "清洗完成", "data": result}
