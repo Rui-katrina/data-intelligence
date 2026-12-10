@@ -336,12 +336,12 @@ class AnalysisRequest(BaseModel):
 
 
 @app.post("/api/analysis/{kind}")
-async def analysis(kind: str, req: AnalysisRequest):
+def analysis(kind: str, req: AnalysisRequest):
     result = run_analysis(kind, req.model_dump())
     return {"success": True, "message": "分析完成", "data": result}
 
 
 @app.post("/api/cleaning/{action}")
-async def cleaning(action: str, req: Dict[str, Any]):
+def cleaning(action: str, req: Dict[str, Any]):
     result = run_cleaning(action, req)
     return {"success": True, "message": "清洗完成", "data": result}
